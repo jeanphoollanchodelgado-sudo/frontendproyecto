@@ -57,3 +57,15 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Backend connection
+
+The generated OpenAPI client under `src/app/api` uses the root URL provided by
+`src/environments/environment.ts`. Development targets `http://localhost:8080`;
+the production build uses the example URL in `src/environments/environment.prod.ts`,
+which must be replaced with the deployed backend URL.
+
+The API client is configured in `src/app/app.config.ts`, and PrimeNG's Aura
+theme and PrimeIcons are loaded globally. To start the frontend, run
+`npm start` from this folder and open `http://localhost:4200/`. To verify a
+production build, run `npm run build`.
