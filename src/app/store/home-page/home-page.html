@@ -1,0 +1,156 @@
+<section class="collection-banner">
+  <app-page-container>
+    <div class="collection-banner-content">
+      <img
+        class="collection-background"
+        src="418ae18f-d59e-4cd5-9a76-9ccf1105ce34.webp"
+        alt="Colección de zapatillas exhibidas en una tienda"
+      />
+      <div class="collection-copy">
+        <span class="collection-kicker">NUEVA COLECCIÓN · 2026</span>
+        <h1>Tu próximo par.<br />Va en camino.</h1>
+        <p>Encuentra el par que va contigo.<br />Estilo y comodidad en cada paso.</p>
+        <a class="collection-button" href="#catalogo">
+          Explorar colección
+          <i class="pi pi-arrow-right" aria-hidden="true"></i>
+        </a>
+      </div>
+      <span class="collection-image-caption">HECHOS PARA TU DÍA A DÍA</span>
+    </div>
+  </app-page-container>
+</section>
+
+<section class="store-benefits" aria-label="Beneficios de la tienda">
+  <app-page-container>
+    <div class="benefits-grid">
+      <article>
+        <i class="pi pi-truck" aria-hidden="true"></i>
+        <div>
+          <strong>Entrega coordinada</strong>
+          <span>Nos ponemos en contacto contigo</span>
+        </div>
+      </article>
+      <article>
+        <i class="pi pi-shield" aria-hidden="true"></i>
+        <div>
+          <strong>Compra con confianza</strong>
+          <span>Revisa tu pedido antes de pagar</span>
+        </div>
+      </article>
+      <article>
+        <i class="pi pi-box" aria-hidden="true"></i>
+        <div>
+          <strong>Encuentra tu par</strong>
+          <span>Tallas y estilos disponibles</span>
+        </div>
+      </article>
+    </div>
+  </app-page-container>
+</section>
+
+<section id="catalogo" class="home-catalog">
+  <app-page-container>
+    <div class="catalog-heading">
+      <div>
+        <span class="section-kicker">CATÁLOGO PASO</span>
+        <h2>Encuentra tu calzado</h2>
+      </div>
+
+      <label class="catalog-search">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input
+          type="search"
+          placeholder="Buscar por nombre o marca"
+          [value]="searchText()"
+          (input)="updateSearch($event)"
+          aria-label="Buscar productos por nombre o marca"
+        />
+      </label>
+    </div>
+
+    <div class="category-filters" aria-label="Filtrar por categoría">
+      <button
+        type="button"
+        [class.is-selected]="selectedCategoryId() === ''"
+        (click)="selectCategory('')"
+      >
+        Todas
+      </button>
+
+      @if (categoriesLoading()) {
+        <button type="button" disabled>Cargando categorías…</button>
+      } @else if (categoriesError()) {
+        <button type="button" (click)="loadCategories()">Reintentar categorías</button>
+      } @else {
+        @for (category of categories(); track category.idCategory) {
+          <button
+            type="button"
+            [class.is-selected]="selectedCategoryId() === category.idCategory"
+            (click)="selectCategory(category.idCategory)"
+          >
+            {{ category.name }}
+          </button>
+        }
+      }
+    </div>
+
+    @if (productsLoading()) {
+      <p class="catalog-message" role="status">Cargando productos…</p>
+    } @else if (productsError(); as message) {
+      <div class="catalog-message catalog-error" role="alert">
+        <span>{{ message }}</span>
+        <button type="button" (click)="loadProducts()">Reintentar</button>
+      </div>
+    } @else if (filteredProducts().length === 0) {
+      <div class="catalog-message">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <strong>No encontramos calzado con estos filtros.</strong>
+        <span>Prueba con otro nombre, marca o categoría.</span>
+      </div>
+    } @else {
+      <div class="home-product-grid">
+        @for (product of filteredProducts(); track product.idProduct) {
+          <article class="home-product-card">
+            <a
+              class="home-product-image"
+              [routerLink]="['/productos', product.idProduct]"
+              [attr.aria-label]="'Ver ' + product.name"
+            >
+              <img
+                [src]="imageSource(product.imageUrl)"
+                [alt]="product.name"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                (error)="replaceBrokenImage($event)"
+              />
+            </a>
+
+            <div class="home-product-copy">
+              <span class="home-product-brand">
+                {{ product.brandName || product.parentBrand?.name || 'Marca no informada' }}
+              </span>
+              <h3>
+                <a [routerLink]="['/productos', product.idProduct]">{{ product.name }}</a>
+              </h3>
+              <p>{{ product.description || 'Calzado disponible en PASO.' }}</p>
+
+              <div class="home-product-footer">
+                <strong>
+                  @if (product.salePrice !== null) {
+                    {{ product.salePrice | penCurrency }}
+                  } @else {
+                    Precio no informado
+                  }
+                </strong>
+                <a [routerLink]="['/productos', product.idProduct]">
+                  Ver producto
+                  <i class="pi pi-arrow-right" aria-hidden="true"></i>
+                </a>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </app-page-container>
+</section>

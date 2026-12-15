@@ -1,0 +1,202 @@
+<app-page-container>
+  <section class="order-detail-page">
+    @if (loading()) {
+      <app-loading-indicator label="Consultando el pedido..." />
+    } @else if (errorMessage(); as message) {
+      <div class="order-detail-state" role="alert">
+        <strong>{{ confirmation ? 'No se pudo cargar la confirmación.' : 'No se pudo consultar el pedido.' }}</strong>
+        <span>{{ message }}</span>
+        <a routerLink="/mis-pedidos">Ir a mis pedidos</a>
+      </div>
+    } @else if (order(); as currentOrder) {
+      <header class="order-detail-heading">
+        <span class="order-detail-eyebrow">{{ confirmation ? 'PEDIDO REGISTRADO' : 'TU CUENTA · PEDIDOS' }}</span>
+        <h1>{{ confirmation ? 'Gracias por tu compra' : 'Detalle del pedido' }}</h1>
+        <p>
+          @if (confirmation && isPendingPayment(currentOrder)) {
+            Tu pedido está pendiente de pago. No se ha realizado ningún cobro.
+          } @else if (confirmation && isPaid(currentOrder)) {
+            Tu pago está confirmado. Elige el tipo de comprobante y completa tus datos para generarlo.
+          } @else {
+            Consulta los productos y datos registrados en este pedido.
+          }
+        </p>
+      </header>
+
+      <section class="order-detail-card">
+        <div class="order-detail-top">
+          <div><span>Código</span><strong>{{ currentOrder.orderCode }}</strong></div>
+          <span class="order-status">{{ currentOrder.status }}</span>
+        </div>
+        <div class="order-detail-facts">
+          <div><span>Fecha</span><strong>{{ currentOrder.orderDate ? (currentOrder.orderDate | date:'medium') : '—' }}</strong></div>
+          <div><span>Tipo de entrega</span><strong>{{ currentOrder.deliveryType || '—' }}</strong></div>
+          <div><span>Dirección de entrega</span><strong>{{ currentOrder.deliveryAddress || '—' }}</strong></div>
+          @if (currentOrder.notes) {
+            <div><span>Referencia</span><strong>{{ currentOrder.notes }}</strong></div>
+          }
+        </div>
+
+        <h2>Productos</h2>
+        <div class="order-lines">
+          @for (line of currentOrder.details; track line.idOrderDetail) {
+            <article class="order-line">
+              <div>
+                <strong>{{ line.productName }}</strong>
+                <span>Talla {{ line.size ?? '—' }} · {{ line.color ?? '—' }} · Cantidad {{ line.quantity }}</span>
+                <small>{{ (line.unitPrice ?? 0) | penCurrency }} por unidad</small>
+              </div>
+              <strong>{{ (line.subtotal ?? 0) | penCurrency }}</strong>
+            </article>
+          }
+        </div>
+
+        <div class="order-totals">
+          <div><span>Base imponible</span><strong>{{ currentOrder.subtotal | penCurrency }}</strong></div>
+          <div><span>IGV (incluido)</span><strong>{{ currentOrder.igv | penCurrency }}</strong></div>
+          <div class="order-total"><span>Total</span><strong>{{ currentOrder.total | penCurrency }}</strong></div>
+        </div>
+
+        @if (isPendingPayment(currentOrder)) {
+          <section class="order-payment" aria-labelledby="order-payment-heading">
+            <h2 id="order-payment-heading">Pago simulado</h2>
+            <p>Selecciona un método de demostración. No ingreses datos de tarjetas, claves ni credenciales bancarias.</p>
+            <label for="simulated-payment-method">Método de pago</label>
+            <select id="simulated-payment-method" (change)="selectPaymentMethod($event)">
+              <option value="TARJETA_SIMULADA">Tarjeta de crédito/débito (simulación)</option>
+              <option value="YAPE_SIMULADO">Yape (simulación)</option>
+              <option value="PLIN_SIMULADO">Plin (simulación)</option>
+            </select>
+            <p>Monto a pagar: <strong>{{ currentOrder.total | penCurrency }}</strong></p>
+            <div class="order-payment-actions">
+              <p-button
+                type="button"
+                label="Simular pago exitoso"
+                icon="pi pi-check"
+                [loading]="paying()"
+                [disabled]="paying()"
+                (onClick)="simulatePayment('APPROVED')"
+              />
+              <p-button
+                type="button"
+                label="Simular rechazo"
+                icon="pi pi-times"
+                severity="secondary"
+                [loading]="paying()"
+                [disabled]="paying()"
+                (onClick)="simulatePayment('REJECTED')"
+              />
+            </div>
+            @if (paymentMessage(); as message) {
+              <p class="payment-result" role="status">{{ message }}</p>
+            }
+          </section>
+        }
+
+        @if (isPaid(currentOrder)) {
+          <section class="order-receipt" aria-labelledby="order-receipt-heading">
+            <h2 id="order-receipt-heading">Comprobante demostrativo</h2>
+            @if (receiptError(); as message) {
+              <p class="receipt-error" role="alert">{{ message }}</p>
+            }
+            @if (receipt(); as issuedReceipt) {
+              <p>Comprobante {{ issuedReceipt.receiptType }} · {{ issuedReceipt.receiptNumber }}</p>
+              <p-button
+                type="button"
+                label="Visualizar PDF"
+                icon="pi pi-eye"
+                [loading]="receiptViewing()"
+                [disabled]="receiptViewing()"
+                (onClick)="viewReceipt()"
+              />
+              <p-button
+                type="button"
+                label="Descargar PDF"
+                icon="pi pi-download"
+                [loading]="receiptDownloading()"
+                [disabled]="receiptDownloading()"
+                (onClick)="downloadReceipt()"
+              />
+              @if (receiptPreviewUrl(); as previewUrl) {
+                <iframe
+                  class="receipt-preview"
+                  [src]="previewUrl"
+                  title="Vista previa del comprobante demostrativo"
+                ></iframe>
+              }
+            } @else {
+              <form [formGroup]="receiptForm" (ngSubmit)="createReceipt()" class="receipt-form">
+                <div class="receipt-field">
+                  <label for="receipt-type">Selecciona tu comprobante</label>
+                  <select id="receipt-type" formControlName="receiptType" (change)="selectReceiptType($event)">
+                    <option value="BOLETA">Boleta</option>
+                    <option value="FACTURA">Factura</option>
+                  </select>
+                </div>
+                @if (receiptTypeSelected()) {
+                  <p class="receipt-form-hint">
+                    @if (receiptForm.controls.receiptType.value === 'FACTURA') {
+                      Ingresa los datos fiscales para generar tu factura demostrativa.
+                    } @else {
+                      Ingresa los datos del cliente para generar tu boleta demostrativa.
+                    }
+                  </p>
+                  <div class="receipt-field">
+                    <label for="receipt-document-type">
+                      {{ receiptForm.controls.receiptType.value === 'FACTURA' ? 'Documento fiscal' : 'Documento' }}
+                    </label>
+                    <select
+                      id="receipt-document-type"
+                      formControlName="customerDocumentType"
+                      [disabled]="receiptForm.controls.receiptType.value === 'FACTURA'"
+                      (change)="selectDocumentType($event)"
+                    >
+                      <option value="DNI">DNI</option>
+                      <option value="RUC">RUC</option>
+                    </select>
+                  </div>
+                  <div class="receipt-field">
+                    <label for="receipt-document-number">
+                      {{ receiptForm.controls.receiptType.value === 'FACTURA' ? 'RUC' : 'Número de documento' }}
+                    </label>
+                    <input id="receipt-document-number" pInputText formControlName="customerDocumentNumber" />
+                    @if (receiptForm.controls.customerDocumentNumber.touched && receiptForm.controls.customerDocumentNumber.invalid) {
+                      <small>Ingresa un DNI de 8 dígitos o RUC de 11 dígitos.</small>
+                    }
+                  </div>
+                  <div class="receipt-field">
+                    <label for="receipt-customer-name">
+                      {{ receiptForm.controls.receiptType.value === 'FACTURA' ? 'Razón social' : 'Nombre del cliente' }}
+                    </label>
+                    <input id="receipt-customer-name" pInputText formControlName="customerName" maxlength="200" />
+                    @if (receiptForm.controls.customerName.touched && receiptForm.controls.customerName.invalid) {
+                      <small>Este dato es obligatorio.</small>
+                    }
+                  </div>
+                  @if (receiptForm.controls.receiptType.value === 'FACTURA') {
+                    <div class="receipt-field receipt-wide">
+                      <label for="receipt-customer-address">Dirección fiscal (opcional)</label>
+                      <input id="receipt-customer-address" pInputText formControlName="customerAddress" maxlength="500" />
+                    </div>
+                  }
+                  <p-button
+                    type="submit"
+                    label="Generar comprobante PDF"
+                    icon="pi pi-file-pdf"
+                    [loading]="receiptSubmitting()"
+                    [disabled]="receiptSubmitting()"
+                  />
+                }
+              </form>
+            }
+          </section>
+        }
+      </section>
+
+      <nav class="order-detail-actions" aria-label="Acciones del pedido">
+        <a routerLink="/mis-pedidos">Mis pedidos</a>
+        <a routerLink="/catalogo">Seguir comprando</a>
+      </nav>
+    }
+  </section>
+</app-page-container>

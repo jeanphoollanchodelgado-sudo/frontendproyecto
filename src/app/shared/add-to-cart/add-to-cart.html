@@ -1,0 +1,121 @@
+<section class="inline-add-to-cart" aria-label="Selecciona las opciones del producto">
+  @if (variantsLoading()) {
+    <p class="variant-state">Cargando tallas y colores...</p>
+  } @else if (variantsError()) {
+    <p class="variant-state" role="alert">No se pudieron cargar las variantes.</p>
+  } @else if (availableVariants().length === 0) {
+    <p class="variant-state" role="status">No hay tallas disponibles para este producto.</p>
+  } @else {
+    @if (availableColors().length > 1 || availableColors()[0] !== 'Sin color') {
+      <div class="inline-option-group">
+        <div class="inline-option-heading inline-color-heading">
+          <span>Color</span>
+          @if (colorForSelection(); as color) {
+            <strong>{{ color }}</strong>
+          }
+        </div>
+        <div class="inline-color-options" role="group" aria-label="Selecciona el color">
+          @for (color of availableColors(); track color) {
+            <button
+              type="button"
+              class="inline-color-swatch"
+              [class.inline-color-selected]="colorForSelection() === color"
+              [style.backgroundColor]="colorSwatch(color)"
+              [attr.aria-label]="'Color ' + color"
+              [attr.aria-pressed]="colorForSelection() === color"
+              [title]="color"
+              (click)="selectInlineColor(color)"
+            ></button>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="inline-option-group">
+      <div class="inline-option-heading">
+        <span>Selecciona tu talla (EU)</span>
+      </div>
+      @if (sizeOptions().length === 0) {
+        <p class="variant-state">No hay tallas disponibles.</p>
+      } @else {
+        <div class="inline-size-options" role="group" aria-label="Selecciona tu talla">
+          @for (option of sizeOptions(); track option.label) {
+            <button
+              type="button"
+              class="inline-size-option"
+              [class.inline-size-selected]="selectedVariantId() === option.variantId && !!option.variantId"
+              [disabled]="!option.variantId"
+              [attr.aria-pressed]="selectedVariantId() === option.variantId && !!option.variantId"
+              [attr.aria-label]="option.variantId ? 'Talla ' + option.label + ', ' + option.stock + ' disponibles' : 'Talla ' + option.label + ', agotada'"
+              (click)="selectInlineSize(option.variantId)"
+            >{{ option.label }}</button>
+          }
+        </div>
+      }
+    </div>
+
+    @if (selectedVariant(); as variant) {
+      <div class="inline-stock">
+        <i class="pi pi-check-circle" aria-hidden="true"></i>
+        <span>
+          {{ variant.stock }} {{ variant.stock === 1 ? 'par disponible' : 'pares disponibles' }}
+          @if (existingQuantity() > 0) {
+            <small> · {{ availableToAdd() }} más para agregar</small>
+          }
+        </span>
+      </div>
+
+      <div class="inline-quantity-row">
+        <label for="inline-product-quantity">Cantidad</label>
+        <div class="quantity-control">
+          <button
+            type="button"
+            class="quantity-step"
+            aria-label="Disminuir cantidad"
+            [disabled]="quantity() <= 1"
+            (click)="decreaseQuantity()"
+          ><i class="pi pi-minus" aria-hidden="true"></i></button>
+          <input
+            id="inline-product-quantity"
+            type="number"
+            min="1"
+            step="1"
+            [max]="availableToAdd()"
+            [value]="quantity()"
+            (input)="updateQuantity($event)"
+            aria-label="Cantidad"
+          />
+          <button
+            type="button"
+            class="quantity-step"
+            aria-label="Aumentar cantidad"
+            [disabled]="quantity() >= availableToAdd()"
+            (click)="increaseQuantity()"
+          ><i class="pi pi-plus" aria-hidden="true"></i></button>
+        </div>
+      </div>
+    }
+
+    @if (quantityError(); as message) {
+      <p class="field-error" role="alert">{{ message }}</p>
+    }
+    @if (errorMessage(); as message) {
+      <p class="field-error" role="alert">{{ message }}</p>
+    }
+
+    @if (selectedSubtotal(); as subtotal) {
+      <p class="selection-subtotal inline-selection-total">
+        Subtotal de la selección <strong>S/ {{ subtotal | number:'1.2-2' }}</strong>
+      </p>
+    }
+    <p-button
+      styleClass="inline-add-button"
+      label="Añadir al carrito"
+      icon="pi pi-arrow-right"
+      iconPos="right"
+      [loading]="saving()"
+      [disabled]="!canAdd()"
+      (onClick)="addToCart()"
+    />
+  }
+</section>
