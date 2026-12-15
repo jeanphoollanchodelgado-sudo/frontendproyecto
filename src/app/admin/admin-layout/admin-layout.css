@@ -1,0 +1,24 @@
+.admin-shell {
+  display: flex;
+  min-height: 100vh;
+  background: #f3f5f3;
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+  background:
+    radial-gradient(ellipse at 92% 0, rgb(49 94 73 / 3%), transparent 32rem),
+    #f3f5f3;
+}
+
+.admin-content {
+  min-height: calc(100vh - 76px);
+  padding: 2.1rem 0 3.5rem;
+}
+
+@media (max-width: 600px) {
+  .admin-content {
+    padding-block: 1.25rem 2.25rem;
+  }
+}

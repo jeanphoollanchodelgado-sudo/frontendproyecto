@@ -1,0 +1,25 @@
+<header class="admin-header">
+  <div class="admin-header-leading">
+    <button
+      class="menu-toggle"
+      type="button"
+      [attr.aria-label]="mobileMenuOpen ? 'Cerrar menú' : 'Abrir o contraer menú'"
+      [attr.aria-expanded]="mobileMenuOpen || !sidebarCollapsed"
+      (click)="menuToggle.emit()"
+    >
+      <i [class]="mobileMenuOpen ? 'pi pi-times' : 'pi pi-bars'" aria-hidden="true"></i>
+    </button>
+    <div class="header-title">
+      <span class="header-eyebrow">YAN CHICO · ADMINISTRACIÓN</span>
+      <strong>Panel administrativo</strong>
+    </div>
+  </div>
+
+  <div class="admin-user">
+    <span class="user-status">
+      <strong>{{ session()?.email ?? 'Usuario' }}</strong>
+      <small><span class="status-dot"></span>{{ session()?.role ?? 'Sin sesión' }}</small>
+    </span>
+    <span class="user-avatar" aria-hidden="true"><i class="pi pi-user"></i></span>
+  </div>
+</header>

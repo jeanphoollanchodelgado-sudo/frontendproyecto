@@ -1,0 +1,63 @@
+@media (max-width: 1050px) {
+  .indicator-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .analytics-grid,
+  .activity-grid,
+  .inventory-alert-grid,
+  .sales-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .analytics-grid > :last-child {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 620px) {
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .subsection-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .activity-list li {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+
+  .activity-list small {
+    text-align: left;
+  }
+
+  .trend-chart {
+    gap: 0.25rem;
+  }
+
+  .trend-column > strong {
+    font-size: 0.6rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .indicator-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-panel {
+    padding: 0.9rem;
+  }
+
+  .trend-chart {
+    min-height: 135px;
+  }
+}

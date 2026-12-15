@@ -6,24 +6,23 @@ import { Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
+import { StockMovement } from '../../../core/models/stock-movement.models';
 
 
 export interface Apistockmovementgetbyid$Params {
+  id: string;
 }
 
-export function apistockmovementgetbyid(http: HttpClient, rootUrl: string, params?: Apistockmovementgetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apistockmovementgetbyid(http: HttpClient, rootUrl: string, params: Apistockmovementgetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<StockMovement>> {
   const rb = new RequestBuilder(rootUrl, apistockmovementgetbyid.PATH, 'get');
-  if (params) {
-  }
+  rb.path('id', params.id);
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<StockMovement> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<StockMovement>)
   );
 }
 
-apistockmovementgetbyid.PATH = '/api/stock-movement/ID_MOVIMIENTO';
+apistockmovementgetbyid.PATH = '/api/stock-movement/{id}';

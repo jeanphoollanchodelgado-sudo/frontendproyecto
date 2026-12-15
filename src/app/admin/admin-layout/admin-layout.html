@@ -1,0 +1,21 @@
+<div class="admin-shell">
+  <app-confirmation-dialog />
+  <app-notification-center />
+  <app-admin-sidebar
+    [collapsed]="sidebarCollapsed()"
+    [mobileOpen]="mobileMenuOpen()"
+    (navigationSelected)="closeMobileMenu()"
+  />
+
+  <div class="admin-main">
+    <app-admin-header
+      [sidebarCollapsed]="sidebarCollapsed()"
+      [mobileMenuOpen]="mobileMenuOpen()"
+      (menuToggle)="toggleMenu()"
+    />
+
+    <main class="admin-content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

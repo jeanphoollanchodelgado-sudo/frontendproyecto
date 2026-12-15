@@ -1,0 +1,48 @@
+<button
+  class="sidebar-backdrop"
+  [class.is-visible]="mobileOpen"
+  [attr.aria-hidden]="!mobileOpen"
+  aria-label="Cerrar menú de navegación"
+  tabindex="-1"
+  (click)="navigationSelected.emit()"
+></button>
+
+<aside class="admin-sidebar" [class.is-collapsed]="collapsed" [class.is-mobile-open]="mobileOpen">
+  <a class="sidebar-brand" routerLink="/admin/dashboard" (click)="navigationSelected.emit()">
+    <span class="brand-mark">
+      <img src="/7d1e4450-af5b-4116-82ea-eb9666cb6db1.png" alt="" aria-hidden="true" />
+    </span>
+    <span class="brand-copy">
+      <strong>YAN CHICO</strong>
+      <small>ADMINISTRATIVO</small>
+    </span>
+  </a>
+
+  <span class="sidebar-caption">MENÚ PRINCIPAL</span>
+  <nav class="sidebar-navigation" aria-label="Navegación administrativa">
+    @for (item of items; track item.path) {
+      <a
+        class="sidebar-link"
+        [routerLink]="item.path"
+        routerLinkActive="is-active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        [attr.title]="collapsed ? item.label : null"
+        (click)="navigationSelected.emit()"
+      >
+        <i [class]="item.icon" aria-hidden="true"></i>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="sidebar-preview-note">
+      <i class="pi pi-info-circle" aria-hidden="true"></i>
+      <span>Vista de estructura</span>
+    </div>
+    <button class="sidebar-link" type="button" title="Cerrar sesión" (click)="logout()">
+      <i class="pi pi-sign-out" aria-hidden="true"></i>
+      <span>Cerrar sesión</span>
+    </button>
+  </div>
+</aside>

@@ -1,0 +1,39 @@
+@media (max-width: 760px) {
+  .page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .table-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 1rem;
+  }
+
+  .table-search {
+    width: 100%;
+  }
+
+  .reference-warning {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .reference-warning p-button {
+    margin-left: 1.5rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .form-actions p-button {
+    width: 100%;
+  }
+}

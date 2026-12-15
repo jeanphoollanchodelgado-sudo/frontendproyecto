@@ -1,0 +1,140 @@
+.admin-header {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 78px;
+  padding: 0 clamp(1.2rem, 3vw, 2.6rem);
+  border-bottom: 1px solid #e6e9e5;
+  background: rgb(255 255 255 / 92%);
+  backdrop-filter: blur(16px);
+}
+
+.admin-header-leading,
+.admin-user {
+  display: flex;
+  align-items: center;
+}
+
+.admin-header-leading {
+  gap: 1.05rem;
+}
+
+.menu-toggle {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid #e5e9e4;
+  border-radius: 12px;
+  color: #314b3c;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.95rem;
+  transition: border-color 150ms ease, color 150ms ease, background 150ms ease;
+}
+
+.menu-toggle:hover {
+  border-color: #cbd7ce;
+  color: #244b38;
+  background: #f4f7f3;
+}
+
+.header-title {
+  display: grid;
+  gap: 0.18rem;
+}
+
+.header-eyebrow {
+  color: #8b948d;
+  font-size: 0.56rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+
+.header-title strong {
+  color: #27342c;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.admin-user {
+  gap: 0.85rem;
+  padding: 0.35rem 0.4rem 0.35rem 0.9rem;
+  border: 1px solid #eef0ec;
+  border-radius: 999px;
+  background: #fff;
+}
+
+.user-status {
+  display: grid;
+  gap: 0.25rem;
+  text-align: right;
+}
+
+.user-status strong {
+  color: #303832;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.user-status small {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.35rem;
+  color: #77827a;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #5b9b70;
+}
+
+.user-avatar {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid #e4e9e3;
+  border-radius: 50%;
+  color: #314b3c;
+  background: #f2f5f1;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 600px) {
+  .admin-header {
+    min-height: 66px;
+    padding-inline: 0.9rem;
+  }
+
+  .header-eyebrow {
+    display: none;
+  }
+
+  .admin-user {
+    gap: 0.4rem;
+    padding: 0.2rem;
+    border: 0;
+    background: transparent;
+  }
+
+  .user-status strong {
+    max-width: 145px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .user-avatar {
+    width: 34px;
+    height: 34px;
+  }
+}

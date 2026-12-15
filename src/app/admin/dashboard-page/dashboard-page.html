@@ -1,0 +1,412 @@
+<app-page-container>
+  <section class="dashboard-page">
+    <header class="page-heading">
+      <div>
+        <span class="eyebrow">RESUMEN GENERAL</span>
+        <h1>Dashboard</h1>
+        <p>Vista general del rendimiento y la actividad de tu tienda.</p>
+      </div>
+      <button class="refresh-button" type="button" (click)="loadDashboard()" [disabled]="loading()">
+        <i class="pi" [class.pi-spin]="loading()" [class.pi-spinner]="loading()" [class.pi-refresh]="!loading()"
+          aria-hidden="true"></i>
+        {{ loading() ? 'Actualizando…' : 'Actualizar' }}
+      </button>
+    </header>
+
+    <div class="dashboard-notice">
+      <i class="pi pi-info-circle" aria-hidden="true"></i>
+      <span>
+        Los indicadores se actualizan con la información recibida del sistema. Los importes corresponden a pedidos pagados.
+      </span>
+    </div>
+
+    @if (errorEntries().length > 0) {
+      <div class="dashboard-errors" role="alert">
+        <strong>No se pudieron cargar algunos datos.</strong>
+        @for (entry of errorEntries(); track entry.source) {
+          <p><span>{{ entry.source }}:</span> {{ entry.message }}</p>
+        }
+      </div>
+    }
+
+    <section class="indicator-grid" aria-label="Indicadores principales">
+      @for (item of indicators(); track item.label) {
+        <a class="indicator-card" [routerLink]="item.route">
+          <span class="indicator-top">
+            <span>{{ item.label }}</span>
+            <i [class]="item.icon" aria-hidden="true"></i>
+          </span>
+          <strong class="indicator-value">{{ item.value }}</strong>
+          <span class="indicator-footnote">
+            @if (sourceError(item.source)) {
+              No disponible: {{ sourceError(item.source) }}
+            } @else if (loading() && item.value === '—') {
+              Cargando datos reales…
+            } @else {
+              {{ item.description }}
+            }
+          </span>
+        </a>
+      }
+    </section>
+
+    <section class="dashboard-panel sales-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Resumen de ventas pagadas</h2>
+          <p>Los ingresos se calculan desde el total de cada pedido Pagado, no sumando pagos.</p>
+        </div>
+        <i class="pi pi-chart-line" aria-hidden="true"></i>
+      </div>
+
+      @if (paidOrderSummary(); as summary) {
+        <div class="sales-summary">
+          <div class="summary-stat">
+            <span>Importe de pedidos pagados</span>
+            <strong>{{ formatAmount(summary.amount) }}</strong>
+          </div>
+          <div class="summary-stat">
+            <span>Pedidos pagados</span>
+            <strong>{{ formatCount(summary.count) }}</strong>
+          </div>
+        </div>
+        @if (summary.missingAmountCount > 0) {
+          <p class="inline-warning" role="status">
+            {{ formatCount(summary.missingAmountCount) }} pedido(s) pagado(s) no tienen importe informado;
+            el total mostrado suma solo los importes disponibles.
+          </p>
+        }
+      } @else if (sourceError('orders')) {
+        <p class="feed-error" role="alert">{{ sourceError('orders') }}</p>
+      } @else {
+        <p class="muted-message">Cargando pedidos…</p>
+      }
+
+      <div class="sales-trend">
+        <div class="subsection-heading">
+          <h3>Ventas por día · últimos 7 días</h3>
+          <span>Importe del pedido y fecha de su pago aprobado único</span>
+        </div>
+        @if (salesTrend(); as trend) {
+          @if (hasSalesTrend()) {
+            <div class="trend-chart" role="img" aria-label="Importe diario de pedidos pagados">
+              @for (day of trend; track day.key) {
+                <div class="trend-column" [attr.aria-label]="day.label + ': ' + formatAmount(day.amount)">
+                  <strong>{{ formatAmount(day.amount) }}</strong>
+                  <div class="trend-bar-track">
+                    <span class="trend-bar" [style.height.%]="day.barHeight"></span>
+                  </div>
+                  <span class="trend-label">{{ day.label }}</span>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="muted-message">
+              No hay pedidos pagados con fecha de pago aprobado en los últimos 7 días.
+            </p>
+          }
+        } @else if (sourceError('orders') || sourceError('payments')) {
+          <p class="feed-error" role="alert">
+            Se requieren pedidos y pagos disponibles para construir la evolución.
+            {{ sourceError('orders') }} {{ sourceError('payments') }}
+          </p>
+        } @else {
+          <p class="muted-message">Cargando pedidos y pagos…</p>
+        }
+      </div>
+    </section>
+
+    <section class="analytics-grid" aria-label="Distribución de estados y movimientos">
+      <article class="dashboard-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Estados de pedidos</h2>
+            <p>Distribución de los estados devueltos por el backend.</p>
+          </div>
+          <i class="pi pi-shopping-bag" aria-hidden="true"></i>
+        </div>
+        @if (orderStatusCounts(); as statusCounts) {
+          @if (statusCounts.length > 0) {
+            <div class="distribution-list">
+              @for (status of statusCounts; track status.label) {
+                <div class="distribution-item">
+                  <div class="distribution-label">
+                    <span>{{ status.label }}</span>
+                    <strong>{{ formatCount(status.count) }}</strong>
+                  </div>
+                  <div class="distribution-track">
+                    <span [style.width.%]="status.percent"></span>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="muted-message">No hay pedidos con estado informado.</p>
+          }
+        } @else if (sourceError('orders')) {
+          <p class="feed-error" role="alert">{{ sourceError('orders') }}</p>
+        } @else {
+          <p class="muted-message">Cargando pedidos…</p>
+        }
+      </article>
+
+      <article class="dashboard-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Estados de pagos</h2>
+            <p>Distribución de los estados devueltos por el backend.</p>
+          </div>
+          <i class="pi pi-credit-card" aria-hidden="true"></i>
+        </div>
+        @if (paymentStatusCounts(); as statusCounts) {
+          @if (statusCounts.length > 0) {
+            <div class="distribution-list">
+              @for (status of statusCounts; track status.label) {
+                <div class="distribution-item">
+                  <div class="distribution-label">
+                    <span>{{ status.label }}</span>
+                    <strong>{{ formatCount(status.count) }}</strong>
+                  </div>
+                  <div class="distribution-track payment-track">
+                    <span [style.width.%]="status.percent"></span>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="muted-message">No hay pagos registrados.</p>
+          }
+        } @else if (sourceError('payments')) {
+          <p class="feed-error" role="alert">{{ sourceError('payments') }}</p>
+        } @else {
+          <p class="muted-message">Cargando pagos…</p>
+        }
+      </article>
+
+      <article class="dashboard-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Productos con más unidades vendidas</h2>
+            <p>Unidades en movimientos SALE confirmados por el backend.</p>
+          </div>
+          <i class="pi pi-chart-bar" aria-hidden="true"></i>
+        </div>
+        @if (topSellingProducts(); as topProducts) {
+          @if (topProducts.length > 0) {
+            <ol class="top-products">
+              @for (product of topProducts; track product.name) {
+                <li>
+                  <span>{{ product.name }}</span>
+                  <strong>{{ formatCount(product.quantity) }}</strong>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="muted-message">No hay movimientos SALE disponibles.</p>
+          }
+        } @else if (sourceError('movements')) {
+          <p class="feed-error" role="alert">{{ sourceError('movements') }}</p>
+        } @else {
+          <p class="muted-message">Cargando movimientos…</p>
+        }
+      </article>
+    </section>
+
+    <section class="dashboard-panel inventory-panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Alertas de inventario</h2>
+          <p>Se consideran variantes Activo con stock informado. El backend no define un umbral de stock bajo.</p>
+        </div>
+        <a class="panel-link" routerLink="/admin/inventario">Ver inventario</a>
+      </div>
+
+      <div class="threshold-control">
+        <label for="low-stock-threshold">Umbral local de stock bajo</label>
+        <div>
+          <input
+            id="low-stock-threshold"
+            type="number"
+            min="1"
+            step="1"
+            [value]="lowStockThreshold()"
+            (input)="updateLowStockThreshold($event)"
+            aria-describedby="threshold-help"
+          />
+          <span id="threshold-help">1 a {{ lowStockThreshold() }} unidades se consideran stock bajo.</span>
+        </div>
+        @if (thresholdError()) {
+          <span class="field-error" role="alert">{{ thresholdError() }}</span>
+        }
+      </div>
+
+      @if (sourceError('variants')) {
+        <p class="feed-error" role="alert">{{ sourceError('variants') }}</p>
+      } @else if (variants() === null) {
+        <p class="muted-message">Cargando variantes…</p>
+      } @else {
+        @if (unknownStockCount() > 0) {
+          <p class="muted-message">
+            {{ formatCount(unknownStockCount()) }} variante(s) activa(s) tienen stock no informado y no se clasifican.
+          </p>
+        }
+        <div class="inventory-alert-grid">
+          <div class="inventory-alert out-of-stock">
+            <div class="alert-heading">
+              <i class="pi pi-times-circle" aria-hidden="true"></i>
+              <strong>Sin stock · {{ formatCount(noStockVariants().length) }}</strong>
+            </div>
+            @if (noStockVariants().length > 0) {
+              <ul>
+                @for (variant of noStockVariants().slice(0, 5); track variant.idProductVariant) {
+                  <li>{{ variant.productName }} · {{ variant.color ?? 'Color no informado' }} · T. {{ variant.size ?? '—' }}</li>
+                }
+              </ul>
+            } @else {
+              <p>No hay variantes activas sin stock.</p>
+            }
+          </div>
+
+          <div class="inventory-alert low-stock">
+            <div class="alert-heading">
+              <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+              <strong>Stock bajo · {{ formatCount(lowStockVariants().length) }}</strong>
+            </div>
+            @if (lowStockVariants().length > 0) {
+              <ul>
+                @for (variant of lowStockVariants().slice(0, 5); track variant.idProductVariant) {
+                  <li>{{ variant.productName }} · {{ variant.color ?? 'Color no informado' }} · T. {{ variant.size ?? '—' }} · {{ variant.stock }} u.</li>
+                }
+              </ul>
+            } @else {
+              <p>No hay variantes activas dentro del umbral local.</p>
+            }
+          </div>
+        </div>
+      }
+    </section>
+
+    <section class="activity-section">
+      <div class="section-heading">
+        <div>
+          <h2>Actividad reciente</h2>
+          <p>Hasta cinco registros recientes por fuente, ordenados por su fecha disponible.</p>
+        </div>
+      </div>
+
+      <div class="activity-grid">
+        <article class="dashboard-panel activity-panel">
+          <div class="panel-heading">
+            <h3>Pedidos</h3>
+            <a routerLink="/admin/pedidos">Ver todos</a>
+          </div>
+          @if (orders() === null) {
+            @if (sourceError('orders')) {
+              <p class="feed-error" role="alert">{{ sourceError('orders') }}</p>
+            } @else {
+              <p class="muted-message">Cargando pedidos…</p>
+            }
+          } @else if (recentOrders().length > 0) {
+            <ul class="activity-list">
+              @for (order of recentOrders(); track order.idOrder) {
+                <li>
+                  <div>
+                    <strong>{{ order.orderCode }}</strong>
+                    <span>{{ order.customerName }} · {{ formatStatus(order.status) }}</span>
+                  </div>
+                  <small>{{ formatDate(order.orderDate ?? order.createdAt) }}</small>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted-message">No hay pedidos para mostrar.</p>
+          }
+        </article>
+
+        <article class="dashboard-panel activity-panel">
+          <div class="panel-heading">
+            <h3>Pagos</h3>
+            <a routerLink="/admin/pagos">Ver todos</a>
+          </div>
+          @if (payments() === null) {
+            @if (sourceError('payments')) {
+              <p class="feed-error" role="alert">{{ sourceError('payments') }}</p>
+            } @else {
+              <p class="muted-message">Cargando pagos…</p>
+            }
+          } @else if (recentPayments().length > 0) {
+            <ul class="activity-list">
+              @for (payment of recentPayments(); track payment.idPayment) {
+                <li>
+                  <div>
+                    <strong>{{ payment.orderCode }}</strong>
+                    <span>{{ formatStatus(payment.status) }} · {{ formatAmount(payment.amount) }}</span>
+                  </div>
+                  <small>{{ formatDate(payment.paymentDate ?? payment.createdAt) }}</small>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted-message">No hay pagos para mostrar.</p>
+          }
+        </article>
+
+        <article class="dashboard-panel activity-panel">
+          <div class="panel-heading">
+            <h3>Movimientos de inventario</h3>
+            <a routerLink="/admin/movimientos-stock">Ver todos</a>
+          </div>
+          @if (movements() === null) {
+            @if (sourceError('movements')) {
+              <p class="feed-error" role="alert">{{ sourceError('movements') }}</p>
+            } @else {
+              <p class="muted-message">Cargando movimientos…</p>
+            }
+          } @else if (recentMovements().length > 0) {
+            <ul class="activity-list">
+              @for (movement of recentMovements(); track movement.idStockMovement) {
+                <li>
+                  <div>
+                    <strong>{{ movement.productName }}</strong>
+                    <span>{{ formatStatus(movement.movementType) }} · {{ movement.quantity ?? 'Cantidad no informada' }}</span>
+                  </div>
+                  <small>{{ formatDate(movement.movementDate ?? movement.createdAt) }}</small>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted-message">No hay movimientos para mostrar.</p>
+          }
+        </article>
+
+        <article class="dashboard-panel activity-panel">
+          <div class="panel-heading">
+            <h3>Comprobantes</h3>
+            <a routerLink="/admin/comprobantes">Ver todos</a>
+          </div>
+          @if (receipts() === null) {
+            @if (sourceError('receipts')) {
+              <p class="feed-error" role="alert">{{ sourceError('receipts') }}</p>
+            } @else {
+              <p class="muted-message">Cargando comprobantes…</p>
+            }
+          } @else if (recentReceipts().length > 0) {
+            <ul class="activity-list">
+              @for (receipt of recentReceipts(); track receipt.idReceipt) {
+                <li>
+                  <div>
+                    <strong>{{ receipt.receiptNumber }}</strong>
+                    <span>{{ receipt.receiptType }} · {{ receipt.customerName }} · {{ formatAmount(receipt.total) }}</span>
+                  </div>
+                  <small>{{ formatDate(receipt.issueDate) }}</small>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="muted-message">No hay comprobantes para mostrar.</p>
+          }
+        </article>
+      </div>
+    </section>
+  </section>
+</app-page-container>

@@ -1,0 +1,215 @@
+<app-page-container>
+  <section class="reference-management">
+    <div class="page-heading">
+      <div>
+        <span class="page-eyebrow">CATÁLOGO DE LA TIENDA</span>
+        <h1>{{ title }}</h1>
+        <p>Consulta y administra {{ title.toLocaleLowerCase() }} registradas en el backend.</p>
+      </div>
+      <p-button
+        [label]="'Registrar ' + singularTitle"
+        icon="pi pi-plus"
+        (onClick)="openCreateForm()"
+      />
+    </div>
+
+    <div class="reference-table-panel">
+      <div class="table-toolbar">
+        <div>
+          <h2>Listado de {{ title.toLocaleLowerCase() }}</h2>
+          @if (!loading() && !errorMessage()) {
+            <span>{{ records().length }} registros</span>
+          }
+        </div>
+        <label class="table-search">
+          <i class="pi pi-search" aria-hidden="true"></i>
+          <input
+            pInputText
+            type="search"
+            [placeholder]="'Buscar ' + title.toLocaleLowerCase() + '...'"
+            [attr.aria-label]="'Buscar ' + title.toLocaleLowerCase()"
+            [value]="searchTerm()"
+            (input)="updateSearch($event)"
+          />
+        </label>
+      </div>
+
+      @if (loading()) {
+        <app-loading-indicator [label]="'Cargando ' + title.toLocaleLowerCase() + '...'" />
+      } @else if (errorMessage(); as message) {
+        <div class="table-state table-error" role="alert">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+          <strong>No fue posible cargar {{ title.toLocaleLowerCase() }}.</strong>
+          <span>{{ message }}</span>
+          <p-button label="Reintentar" icon="pi pi-refresh" severity="secondary" (onClick)="loadRecords()" />
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <p-table
+            [value]="filteredRecords()"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[10, 25, 50]"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="{first}–{last} de {totalRecords}"
+            [tableStyle]="{ 'min-width': '54rem' }"
+          >
+            <ng-template #header>
+              <tr>
+                <th scope="col">Nombre</th>
+                <th scope="col">Descripción</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Actualizado</th>
+                <th scope="col" class="actions-heading">Acciones</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-record>
+              <tr>
+                <td>
+                  <div class="record-cell">
+                    <strong>{{ record.name }}</strong>
+                    <small>{{ record.id }}</small>
+                  </div>
+                </td>
+                <td class="description-cell">{{ record.description || '—' }}</td>
+                <td><p-tag [value]="statusLabel(record.status)" [severity]="statusSeverity(record.status)" /></td>
+                <td>{{ record.updatedAt ? (record.updatedAt | date:'short') : '—' }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button
+                      class="row-action"
+                      type="button"
+                      [attr.aria-label]="'Consultar ' + record.name"
+                      title="Consultar"
+                      (click)="showDetails(record)"
+                    ><i class="pi pi-eye" aria-hidden="true"></i></button>
+                    <button
+                      class="row-action"
+                      type="button"
+                      [attr.aria-label]="'Editar ' + record.name"
+                      title="Editar"
+                      (click)="openEditForm(record)"
+                    ><i class="pi pi-pencil" aria-hidden="true"></i></button>
+                    <button
+                      class="row-action row-action-danger"
+                      type="button"
+                      [disabled]="deletingId() === record.id"
+                      [attr.aria-label]="'Eliminar ' + record.name"
+                      title="Eliminar"
+                      (click)="confirmDelete(record)"
+                    ><i class="pi pi-trash" aria-hidden="true"></i></button>
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr>
+                <td colspan="5" class="empty-row">
+                  @if (records().length === 0) {
+                    No hay {{ title.toLocaleLowerCase() }} registradas.
+                  } @else {
+                    No hay resultados para la búsqueda.
+                  }
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      }
+    </div>
+  </section>
+</app-page-container>
+
+<p-dialog
+  [visible]="formVisible()"
+  (visibleChange)="formVisible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(560px, calc(100vw - 2rem))' }"
+  [breakpoints]="{ '640px': '100vw' }"
+  [header]="editingRecord() ? 'Editar ' + singularTitle : 'Registrar ' + singularTitle"
+  [closable]="!saving()"
+  (onHide)="closeForm()"
+>
+  <form class="reference-form" [formGroup]="recordForm" (ngSubmit)="saveRecord()" novalidate>
+    @if (editingRecord() && editingRecord()?.status?.toUpperCase() !== 'ACTIVE') {
+      <div class="form-warning">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        Al actualizar, el backend establece el estado como ACTIVE. Esta API no permite modificar el estado por separado.
+      </div>
+    }
+
+    <label class="form-field">
+      <span>Nombre <b>*</b></span>
+      <input pInputText formControlName="name" autocomplete="off" />
+      @if (recordForm.controls.name.touched && recordForm.controls.name.invalid) {
+        <small class="field-error">Ingresa un nombre válido.</small>
+      }
+    </label>
+
+    <label class="form-field">
+      <span>Descripción</span>
+      <textarea pTextarea formControlName="description" rows="3" [autoResize]="true"></textarea>
+    </label>
+
+    @if (catalogKind === 'brand') {
+      <label class="form-field">
+        <span>URL del logo</span>
+        <input
+          pInputText
+          formControlName="logoUrl"
+          type="url"
+          autocomplete="url"
+          placeholder="https://... o /assets/logos/marca.svg"
+        />
+        @if (recordForm.controls.logoUrl.touched && recordForm.controls.logoUrl.invalid) {
+          <small class="field-error">Usa una URL http/https o una ruta local que comience con /.</small>
+        } @else {
+          <small class="form-hint">El logo se mostrará en la página pública de marcas.</small>
+        }
+      </label>
+    }
+
+    <p class="form-note"><b>*</b> Campo requerido. El backend asigna ACTIVE al guardar.</p>
+    <div class="form-actions">
+      <p-button label="Cancelar" severity="secondary" [outlined]="true" [disabled]="saving()" (onClick)="closeForm()" />
+      <p-button
+        [label]="saving() ? 'Guardando...' : (editingRecord() ? 'Guardar cambios' : 'Registrar')"
+        [icon]="saving() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+        type="submit"
+        [disabled]="saving()"
+      />
+    </div>
+  </form>
+</p-dialog>
+
+<p-dialog
+  [visible]="detailsVisible()"
+  (visibleChange)="detailsVisible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(520px, calc(100vw - 2rem))' }"
+  [breakpoints]="{ '640px': '100vw' }"
+  [header]="'Detalle de ' + singularTitle"
+>
+  @if (detailsLoading()) {
+    <app-loading-indicator [label]="'Consultando ' + singularTitle + '...'" />
+  } @else if (detailsError(); as message) {
+    <div class="table-state table-error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      <strong>No fue posible consultar {{ singularTitle }}.</strong>
+      <span>{{ message }}</span>
+    </div>
+  } @else if (detailsRecord(); as record) {
+    <dl class="record-details">
+      <div><dt>Nombre</dt><dd>{{ record.name }}</dd></div>
+      <div><dt>Identificador</dt><dd>{{ record.id }}</dd></div>
+      <div><dt>Descripción</dt><dd>{{ record.description || '—' }}</dd></div>
+      <div><dt>Estado</dt><dd><p-tag [value]="statusLabel(record.status)" [severity]="statusSeverity(record.status)" /></dd></div>
+      <div><dt>Creado</dt><dd>{{ record.createdAt ? (record.createdAt | date:'medium') : '—' }}</dd></div>
+      <div><dt>Actualizado</dt><dd>{{ record.updatedAt ? (record.updatedAt | date:'medium') : '—' }}</dd></div>
+    </dl>
+  }
+</p-dialog>

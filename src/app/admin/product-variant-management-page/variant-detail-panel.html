@@ -1,0 +1,40 @@
+<div class="variant-detail">
+  <header class="variant-detail-banner">
+    <span class="variant-detail-icon"><i class="pi pi-box" aria-hidden="true"></i></span>
+    <div>
+      <span class="detail-eyebrow">VARIANTE DE PRODUCTO</span>
+      <strong>{{ variant.productName }}</strong>
+    </div>
+    <p-tag [value]="statusText" [severity]="statusSeverity" />
+  </header>
+
+  <section class="variant-detail-grid" aria-label="Características de la variante">
+    <div class="variant-detail-card">
+      <span><i class="pi pi-arrows-alt" aria-hidden="true"></i> Talla</span>
+      <strong>{{ variant.size ?? '—' }}</strong>
+    </div>
+    <div class="variant-detail-card">
+      <span><i class="pi pi-palette" aria-hidden="true"></i> Color</span>
+      <strong>{{ variant.color || '—' }}</strong>
+    </div>
+    <div class="variant-detail-card">
+      <span><i class="pi pi-barcode" aria-hidden="true"></i> Código de barras</span>
+      <strong>{{ variant.barcode || 'Sin código' }}</strong>
+    </div>
+    <div class="variant-detail-card">
+      <span><i class="pi pi-box" aria-hidden="true"></i> Stock disponible</span>
+      <strong>{{ variant.stock ?? '—' }} <small>unidades</small></strong>
+    </div>
+  </section>
+
+  <section class="variant-identifiers" aria-label="Identificadores">
+    <h3>Identificadores del sistema</h3>
+    <div><span>Variante</span><code>{{ variant.idProductVariant }}</code></div>
+    <div><span>Producto</span><code>{{ variant.idProduct }}</code></div>
+  </section>
+
+  <footer class="variant-detail-footer">
+    <div><span>Creada</span><strong>{{ variant.createdAt ? (variant.createdAt | date:'medium') : '—' }}</strong></div>
+    <div><span>Última actualización</span><strong>{{ variant.updatedAt ? (variant.updatedAt | date:'medium') : '—' }}</strong></div>
+  </footer>
+</div>
