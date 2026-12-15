@@ -3,7 +3,9 @@
 
 export interface ApicustomerupdateRequest {
   address?: string;
+  businessName?: string;
   documentNumber?: string;
+  documentType?: string;
   idUser?: string;
   phone?: string;
 }

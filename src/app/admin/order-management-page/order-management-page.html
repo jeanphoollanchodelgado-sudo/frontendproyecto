@@ -1,0 +1,302 @@
+<app-page-container>
+  <section class="order-management">
+    <header class="page-heading">
+      <div>
+        <span class="page-eyebrow">GESTIÓN COMERCIAL</span>
+        <h1>Pedidos</h1>
+        <p>Filtra pedidos por estado, consulta pagos y avanza la preparación y entrega.</p>
+      </div>
+    </header>
+
+    <section class="order-table-panel">
+      <div class="table-toolbar">
+        <div>
+          <h2>Listado de pedidos</h2>
+          @if (!loading() && !errorMessage()) {
+            <span>{{ orders().length }} pedidos</span>
+          }
+        </div>
+        <label class="table-search">
+          <i class="pi pi-search" aria-hidden="true"></i>
+          <input
+            pInputText
+            type="search"
+            placeholder="Buscar por código, cliente o estado..."
+            aria-label="Buscar pedidos por código, cliente o estado"
+            [value]="searchTerm()"
+            (input)="updateSearch($event)"
+          />
+        </label>
+        <label class="status-filter">
+          <span>Estado</span>
+          <select [value]="statusFilter()" (change)="updateStatusFilter($event)">
+            @for (status of statuses; track status.value) {
+              <option [value]="status.value">{{ status.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      @if (loading()) {
+        <app-loading-indicator label="Cargando pedidos..." />
+      } @else if (errorMessage(); as message) {
+        <div class="table-state table-error" role="alert">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+          <strong>No fue posible cargar los pedidos.</strong>
+          <span>{{ message }}</span>
+          <p-button label="Reintentar" icon="pi pi-refresh" severity="secondary" (onClick)="loadOrders()" />
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <p-table
+            [value]="filteredOrders()"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[10, 25, 50]"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="{first}–{last} de {totalRecords}"
+            [tableStyle]="{ 'min-width': '76rem' }"
+          >
+            <ng-template #header>
+              <tr>
+                <th scope="col">Código / Identificador</th>
+                <th scope="col">Cliente</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Método de pago</th>
+                <th scope="col">Estado del pago</th>
+                <th scope="col" class="amount-heading">Total</th>
+                <th scope="col" class="actions-heading">Detalle</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-order>
+              <tr>
+                <td>
+                  <div class="order-code-cell">
+                    <strong>{{ order.orderCode }}</strong>
+                    <small>{{ order.idOrder }}</small>
+                  </div>
+                </td>
+                <td>
+                  <div class="customer-cell">
+                    <strong>{{ order.customerName }}</strong>
+                    <small>{{ order.idCustomer }}</small>
+                  </div>
+                </td>
+                <td>{{ order.orderDate ? (order.orderDate | date:'medium') : '—' }}</td>
+                <td><p-tag [value]="statusLabel(order.status)" [severity]="statusSeverity(order.status)" /></td>
+                <td>{{ order.paymentMethod || '—' }}</td>
+                <td>
+                  @if (order.paymentStatus) {
+                    <p-tag [value]="order.paymentStatus" [severity]="paymentStatusSeverity(order.paymentStatus)" />
+                  } @else {
+                    Sin pago
+                  }
+                </td>
+                <td class="amount-cell">
+                  @if (order.total !== null && order.total !== undefined) {
+                    {{ order.total | penCurrency }}
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="actions-heading">
+                  <button
+                    class="detail-action"
+                    type="button"
+                    [attr.aria-label]="'Consultar pedido ' + order.orderCode"
+                    title="Consultar detalle"
+                    (click)="showDetails(order)"
+                  ><i class="pi pi-eye" aria-hidden="true"></i></button>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr>
+                <td colspan="8" class="empty-row">
+                  @if (orders().length === 0) {
+                    No hay pedidos registrados en el backend.
+                  } @else {
+                    No hay pedidos que coincidan con la búsqueda.
+                  }
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      }
+    </section>
+
+    <p class="currency-note">Importes en soles peruanos (PEN).</p>
+  </section>
+</app-page-container>
+
+<p-dialog
+  [visible]="detailsVisible()"
+  (visibleChange)="detailsVisible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(900px, calc(100vw - 2rem))' }"
+  [breakpoints]="{ '680px': '100vw' }"
+  [header]="'Detalle de pedido ' + (selectedOrder()?.orderCode ?? '')"
+>
+  @if (detailsLoading()) {
+    <app-loading-indicator label="Consultando pedido y detalle..." />
+  } @else if (orderError(); as message) {
+    <div class="table-state table-error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      <strong>No fue posible consultar el pedido.</strong>
+      <span>{{ message }}</span>
+      <p-button label="Reintentar" icon="pi pi-refresh" severity="secondary" (onClick)="retryDetails()" />
+    </div>
+  } @else if (selectedOrder(); as order) {
+    <section class="order-detail-view">
+      <dl class="order-facts">
+        <div><dt>Cliente</dt><dd>{{ order.customerName }}</dd></div>
+        <div><dt>Identificador del cliente</dt><dd>{{ order.idCustomer }}</dd></div>
+        <div><dt>Código</dt><dd>{{ order.orderCode }}</dd></div>
+        <div><dt>Fecha</dt><dd>{{ order.orderDate ? (order.orderDate | date:'medium') : '—' }}</dd></div>
+        <div><dt>Estado del pedido</dt><dd><p-tag [value]="statusLabel(order.status)" [severity]="statusSeverity(order.status)" /></dd></div>
+        <div class="fact-wide">
+          <dt>Estado del pago</dt>
+          <dd>
+            @if (paymentError(); as paymentMessage) {
+              <span class="payment-error">{{ paymentMessage }}</span>
+            } @else if (orderPayments().length === 0) {
+              Sin pagos registrados.
+            } @else {
+              <span class="payment-statuses">
+                @for (payment of orderPayments(); track payment.idPayment) {
+                  <span class="payment-record">
+                    <p-tag [value]="payment.status" [severity]="paymentStatusSeverity(payment.status)" />
+                    {{ payment.paymentMethod }} · {{ payment.amount | penCurrency }}
+                  </span>
+                }
+              </span>
+            }
+          </dd>
+        </div>
+        <div><dt>Tipo de entrega</dt><dd>{{ order.deliveryType || '—' }}</dd></div>
+        <div class="fact-wide"><dt>Dirección de entrega</dt><dd>{{ order.deliveryAddress || '—' }}</dd></div>
+        <div class="fact-wide"><dt>Notas</dt><dd>{{ order.notes || '—' }}</dd></div>
+      </dl>
+
+      <div class="details-heading">
+        <h2>Productos solicitados</h2>
+        <span>{{ orderDetails().length }} líneas</span>
+      </div>
+      @if (orderDetails().length === 0) {
+        @if (detailsError(); as detailMessage) {
+          <div class="detail-empty detail-error" role="alert">
+            {{ detailMessage }}
+            <p-button label="Reintentar" severity="secondary" (onClick)="retryDetails()" />
+          </div>
+        } @else {
+          <div class="detail-empty">El backend no devolvió líneas para este pedido.</div>
+        }
+      } @else {
+        <div class="table-scroll">
+          <p-table [value]="orderDetails()" [tableStyle]="{ 'min-width': '40rem' }">
+            <ng-template #header>
+              <tr>
+                <th scope="col">Producto / variante</th>
+                <th scope="col" class="amount-heading">Cantidad</th>
+                <th scope="col" class="amount-heading">Precio unitario</th>
+                <th scope="col" class="amount-heading">Subtotal</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-detail>
+              <tr>
+                <td>
+                  <div class="line-product">
+                    <strong>{{ detail.productName }}</strong>
+                    <small>
+                      Talla {{ detail.size ?? '—' }}
+                      <span aria-hidden="true">·</span>
+                      {{ detail.color || 'Color no informado' }}
+                      <span aria-hidden="true">·</span>
+                      {{ detail.idProductVariant }}
+                    </small>
+                  </div>
+                </td>
+                <td class="amount-cell">{{ detail.quantity ?? '—' }}</td>
+                <td class="amount-cell">
+                  @if (detail.unitPrice !== null && detail.unitPrice !== undefined) {
+                    {{ detail.unitPrice | penCurrency }}
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="amount-cell">
+                  @if (detail.subtotal !== null && detail.subtotal !== undefined) {
+                    {{ detail.subtotal | penCurrency }}
+                  } @else {
+                    —
+                  }
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      }
+
+      <div class="order-totals">
+        <div><span>Subtotal</span><strong>{{ order.subtotal !== null ? (order.subtotal | penCurrency) : '—' }}</strong></div>
+        <div><span>IGV</span><strong>{{ order.igv !== null ? (order.igv | penCurrency) : '—' }}</strong></div>
+        <div class="grand-total"><span>Total</span><strong>{{ order.total !== null ? (order.total | penCurrency) : '—' }}</strong></div>
+      </div>
+      @if (nextStatus(order); as next) {
+        <div class="order-fulfillment">
+          <p-button
+            type="button"
+            [label]="next === 'ENVIADO' ? 'Marcar como enviado' : 'Marcar como entregado'"
+            icon="pi pi-arrow-right"
+            [loading]="statusUpdating()"
+            [disabled]="statusUpdating()"
+            (onClick)="advanceStatus(order)"
+          />
+        </div>
+      }
+      @if (statusUpdateError(); as message) {
+        <p class="payment-error" role="alert">{{ message }}</p>
+      }
+      <section class="receipt-admin">
+        <h2>Comprobante</h2>
+        @if (receiptError(); as message) {
+          <p class="payment-error" role="alert">{{ message }}</p>
+        } @else if (receipt(); as issuedReceipt) {
+          <span>{{ issuedReceipt.receiptType }} · {{ issuedReceipt.receiptNumber }}</span>
+          <p-button
+            type="button"
+            label="Visualizar PDF"
+            icon="pi pi-eye"
+            [loading]="receiptViewing()"
+            [disabled]="receiptViewing()"
+            (onClick)="viewReceipt()"
+          />
+          <p-button
+            type="button"
+            label="Descargar PDF"
+            icon="pi pi-download"
+            [loading]="receiptDownloading()"
+            [disabled]="receiptDownloading()"
+            (onClick)="downloadReceipt()"
+          />
+          @if (receiptPreviewUrl(); as previewUrl) {
+            <iframe
+              class="admin-receipt-preview"
+              [src]="previewUrl"
+              title="Vista previa del comprobante demostrativo"
+            ></iframe>
+          }
+        } @else {
+          <span>No se ha emitido un comprobante.</span>
+        }
+      </section>
+      <p class="payment-state-note">
+        El pago sólo se confirma desde el flujo del cliente; aquí no se puede marcar manualmente como pagado.
+      </p>
+    </section>
+  }
+</p-dialog>

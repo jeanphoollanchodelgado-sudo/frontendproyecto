@@ -8,25 +8,24 @@ import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
 import { ApicustomerupdateRequest } from '../../models/apicustomerupdate-request';
+import { Customer } from '../../../core/models/customer.models';
 
 export interface Apicustomerupdate$Params {
+  id: string;
       body?: ApicustomerupdateRequest
 }
 
-export function apicustomerupdate(http: HttpClient, rootUrl: string, params?: Apicustomerupdate$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apicustomerupdate(http: HttpClient, rootUrl: string, params: Apicustomerupdate$Params, context?: HttpContext): Observable<StrictHttpResponse<Customer>> {
   const rb = new RequestBuilder(rootUrl, apicustomerupdate.PATH, 'put');
-  if (params) {
-    rb.body(params.body, 'application/json');
-  }
+  rb.path('id', params.id);
+  rb.body(params.body, 'application/json');
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<Customer> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<Customer>)
   );
 }
 
-apicustomerupdate.PATH = '/api/customer/d8e29cfa-a014-4c76-8ede-139c36bad7f5';
+apicustomerupdate.PATH = '/api/customer/{id}';

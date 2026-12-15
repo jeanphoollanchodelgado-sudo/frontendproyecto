@@ -6,24 +6,23 @@ import { Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
+import { Customer } from '../../../core/models/customer.models';
 
 
 export interface Apicustomergetbyid$Params {
+  id: string;
 }
 
-export function apicustomergetbyid(http: HttpClient, rootUrl: string, params?: Apicustomergetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apicustomergetbyid(http: HttpClient, rootUrl: string, params: Apicustomergetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<Customer>> {
   const rb = new RequestBuilder(rootUrl, apicustomergetbyid.PATH, 'get');
-  if (params) {
-  }
+  rb.path('id', params.id);
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<Customer> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<Customer>)
   );
 }
 
-apicustomergetbyid.PATH = '/api/customer/d8e29cfa-a014-4c76-8ede-139c36bad7f5';
+apicustomergetbyid.PATH = '/api/customer/{id}';

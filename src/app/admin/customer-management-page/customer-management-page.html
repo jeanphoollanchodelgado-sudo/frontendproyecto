@@ -1,0 +1,261 @@
+<app-page-container>
+  <section class="customer-management">
+    <div class="page-heading">
+      <div>
+        <span class="page-eyebrow">GESTIÓN COMERCIAL</span>
+        <h1>Clientes</h1>
+        <p>Consulta y administra los perfiles de cliente asociados a usuarios existentes.</p>
+      </div>
+      <p-button
+        label="Registrar cliente"
+        icon="pi pi-plus"
+        [disabled]="!canCreateCustomer()"
+        (onClick)="openCreateForm()"
+      />
+    </div>
+
+    @if (userError(); as message) {
+      <div class="reference-warning" role="alert">
+        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        <span>{{ message }} El backend exige asociar cada cliente a un usuario existente.</span>
+        <p-button label="Reintentar usuarios" icon="pi pi-refresh" severity="secondary" [text]="true" (onClick)="loadUsers()" />
+      </div>
+    } @else if (!usersLoading() && users().length === 0) {
+      <div class="reference-warning" role="status">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <span>No hay usuarios existentes para asociar. No se crearán usuarios automáticamente desde este módulo.</span>
+      </div>
+    } @else if (!loading() && !errorMessage() && !usersLoading() && availableUserOptions().length === 0) {
+      <div class="reference-warning" role="status">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <span>Todos los usuarios disponibles ya están asociados a un cliente.</span>
+      </div>
+    }
+
+    <div class="customer-table-panel">
+      <div class="table-toolbar">
+        <div>
+          <h2>Listado de clientes</h2>
+          @if (!loading() && !errorMessage()) {
+            <span>{{ customers().length }} registros</span>
+          }
+        </div>
+        <label class="table-search">
+          <i class="pi pi-search" aria-hidden="true"></i>
+          <input
+            pInputText
+            type="search"
+            placeholder="Buscar nombre, correo, documento o teléfono..."
+            aria-label="Buscar clientes"
+            [value]="searchTerm()"
+            (input)="updateSearch($event)"
+          />
+        </label>
+      </div>
+
+      @if (loading()) {
+        <app-loading-indicator label="Cargando clientes..." />
+      } @else if (errorMessage(); as message) {
+        <div class="table-state table-error" role="alert">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+          <strong>No fue posible cargar los clientes.</strong>
+          <span>{{ message }}</span>
+          <p-button label="Reintentar" icon="pi pi-refresh" severity="secondary" (onClick)="loadCustomers()" />
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <p-table
+            [value]="filteredCustomers()"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[10, 25, 50]"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="{first}–{last} de {totalRecords}"
+            [tableStyle]="{ 'min-width': '78rem' }"
+          >
+            <ng-template #header>
+              <tr>
+                <th scope="col">Cliente / Usuario</th>
+                <th scope="col">Documento</th>
+                <th scope="col">Razón social</th>
+                <th scope="col">Teléfono</th>
+                <th scope="col">Dirección</th>
+                <th scope="col" class="actions-heading">Acciones</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-customer>
+              <tr>
+                <td>
+                  <div class="customer-cell">
+                    <strong>{{ customerName(customer) }}</strong>
+                    <small>{{ customer.email || customer.idUser || '—' }}</small>
+                  </div>
+                </td>
+                <td>
+                  {{ customer.documentType || '—' }}
+                  @if (customer.documentNumber) {
+                    <small class="secondary-line">{{ customer.documentNumber }}</small>
+                  }
+                </td>
+                <td>{{ customer.businessName || '—' }}</td>
+                <td>{{ customer.phone || '—' }}</td>
+                <td class="address-cell">{{ customer.address || '—' }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button
+                      class="row-action"
+                      type="button"
+                      [attr.aria-label]="'Consultar ' + customerName(customer)"
+                      title="Consultar"
+                      (click)="showDetails(customer)"
+                    ><i class="pi pi-eye" aria-hidden="true"></i></button>
+                    <button
+                      class="row-action"
+                      type="button"
+                      [disabled]="!canManageCustomers()"
+                      [attr.aria-label]="'Editar ' + customerName(customer)"
+                      title="Editar"
+                      (click)="openEditForm(customer)"
+                    ><i class="pi pi-pencil" aria-hidden="true"></i></button>
+                    <button
+                      class="row-action row-action-danger"
+                      type="button"
+                      [disabled]="deletingId() === customer.idCustomer"
+                      [attr.aria-label]="'Eliminar ' + customerName(customer)"
+                      title="Eliminar"
+                      (click)="confirmDelete(customer)"
+                    ><i class="pi pi-trash" aria-hidden="true"></i></button>
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr>
+                <td colspan="6" class="empty-row">
+                  @if (customers().length === 0) {
+                    No hay clientes registrados.
+                  } @else {
+                    No hay clientes que coincidan con la búsqueda.
+                  }
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      }
+    </div>
+  </section>
+</app-page-container>
+
+<p-dialog
+  [visible]="formVisible()"
+  (visibleChange)="formVisible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(680px, calc(100vw - 2rem))' }"
+  [breakpoints]="{ '640px': '100vw' }"
+  [header]="editingCustomer() ? 'Editar cliente' : 'Registrar cliente'"
+  [closable]="!saving()"
+  (onHide)="closeForm()"
+>
+  <form class="customer-form" [formGroup]="customerForm" (ngSubmit)="saveCustomer()" novalidate>
+    <div class="form-info">
+      El cliente se vincula a una cuenta de usuario existente. Este formulario no crea usuarios ni solicita contraseñas.
+    </div>
+
+    <label class="form-field">
+      <span>Usuario asociado <b>*</b></span>
+      <p-select
+        formControlName="idUser"
+        [options]="availableUserOptions()"
+        optionLabel="label"
+        optionValue="idUser"
+        placeholder="Selecciona un usuario existente"
+        [filter]="true"
+        filterBy="label"
+      />
+      @if (customerForm.controls.idUser.touched && customerForm.controls.idUser.invalid) {
+        <small class="field-error">Selecciona un usuario existente.</small>
+      }
+    </label>
+
+    <div class="form-grid">
+      <label class="form-field">
+        <span>Tipo de documento</span>
+        <input pInputText formControlName="documentType" autocomplete="off" />
+      </label>
+      <label class="form-field">
+        <span>Número de documento <small>(máximo 20 caracteres)</small></span>
+        <input pInputText formControlName="documentNumber" maxlength="20" autocomplete="off" />
+        @if (customerForm.controls.documentNumber.touched && customerForm.controls.documentNumber.invalid) {
+          <small class="field-error">El documento no puede superar 20 caracteres.</small>
+        }
+      </label>
+    </div>
+
+    <label class="form-field">
+      <span>Razón social <small>(máximo 200 caracteres)</small></span>
+      <input pInputText formControlName="businessName" maxlength="200" autocomplete="organization" />
+      @if (customerForm.controls.businessName.touched && customerForm.controls.businessName.invalid) {
+        <small class="field-error">La razón social no puede superar 200 caracteres.</small>
+      }
+    </label>
+
+    <div class="form-grid">
+      <label class="form-field">
+        <span>Teléfono</span>
+        <input pInputText formControlName="phone" autocomplete="tel" />
+      </label>
+      <label class="form-field">
+        <span>Dirección</span>
+        <input pInputText formControlName="address" autocomplete="street-address" />
+      </label>
+    </div>
+
+    <p class="form-note"><b>*</b> El usuario asociado es obligatorio según el backend; los demás campos son opcionales.</p>
+    <div class="form-actions">
+      <p-button label="Cancelar" severity="secondary" [outlined]="true" [disabled]="saving()" (onClick)="closeForm()" />
+      <p-button
+        [label]="saving() ? 'Guardando...' : (editingCustomer() ? 'Guardar cambios' : 'Registrar cliente')"
+        [icon]="saving() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+        type="submit"
+        [disabled]="saving()"
+      />
+    </div>
+  </form>
+</p-dialog>
+
+<p-dialog
+  [visible]="detailsVisible()"
+  (visibleChange)="detailsVisible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(560px, calc(100vw - 2rem))' }"
+  [breakpoints]="{ '640px': '100vw' }"
+  header="Detalle de cliente"
+>
+  @if (detailsLoading()) {
+    <app-loading-indicator label="Consultando cliente..." />
+  } @else if (detailsError(); as message) {
+    <div class="table-state table-error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      <strong>No fue posible consultar el cliente.</strong>
+      <span>{{ message }}</span>
+    </div>
+  } @else if (detailsCustomer(); as customer) {
+    <dl class="customer-details">
+      <div><dt>Nombre</dt><dd>{{ customerName(customer) }}</dd></div>
+      <div><dt>Identificador del cliente</dt><dd>{{ customer.idCustomer }}</dd></div>
+      <div><dt>Usuario asociado</dt><dd>{{ customer.idUser || '—' }}</dd></div>
+      <div><dt>Correo</dt><dd>{{ customer.email || '—' }}</dd></div>
+      <div><dt>Documento</dt><dd>{{ customer.documentType || '—' }} · {{ customer.documentNumber || '—' }}</dd></div>
+      <div><dt>Razón social</dt><dd>{{ customer.businessName || '—' }}</dd></div>
+      <div><dt>Teléfono</dt><dd>{{ customer.phone || '—' }}</dd></div>
+      <div><dt>Dirección</dt><dd>{{ customer.address || '—' }}</dd></div>
+      <div><dt>Creado</dt><dd>{{ customer.createdAt ? (customer.createdAt | date:'medium') : '—' }}</dd></div>
+      <div><dt>Actualizado</dt><dd>{{ customer.updatedAt ? (customer.updatedAt | date:'medium') : '—' }}</dd></div>
+    </dl>
+  }
+</p-dialog>

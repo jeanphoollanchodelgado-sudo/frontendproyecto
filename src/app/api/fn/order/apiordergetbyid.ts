@@ -6,24 +6,23 @@ import { Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
+import { Order } from '../../../core/models/order.models';
 
 
 export interface Apiordergetbyid$Params {
+  id: string;
 }
 
-export function apiordergetbyid(http: HttpClient, rootUrl: string, params?: Apiordergetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apiordergetbyid(http: HttpClient, rootUrl: string, params: Apiordergetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<Order>> {
   const rb = new RequestBuilder(rootUrl, apiordergetbyid.PATH, 'get');
-  if (params) {
-  }
+  rb.path('id', params.id);
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<Order> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<Order>)
   );
 }
 
-apiordergetbyid.PATH = '/api/order/aa84c404-7039-4c79-b231-2f04313170cf';
+apiordergetbyid.PATH = '/api/order/{id}';

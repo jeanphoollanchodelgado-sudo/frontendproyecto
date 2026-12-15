@@ -3,7 +3,7 @@
 
 export interface ApicustomerinsertRequest {
   address?: string;
-  businessName?: any | null;
+  businessName?: string;
   documentNumber?: string;
   documentType?: string;
   idUser?: string;
