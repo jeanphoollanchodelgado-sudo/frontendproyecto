@@ -1,0 +1,133 @@
+<app-page-container>
+  <section class="checkout-page">
+    <header class="checkout-heading">
+      <div>
+        <span class="checkout-eyebrow">ÚLTIMO PASO</span>
+        <h1>Finalizar pedido</h1>
+        <p>Confirma tus datos de entrega. El pedido quedará pendiente de pago.</p>
+      </div>
+      <a routerLink="/carrito">Volver al carrito</a>
+    </header>
+
+    @if (loading()) {
+      <app-loading-indicator label="Preparando el checkout..." />
+    } @else if (errorMessage() && !summary()) {
+      <div class="checkout-state" role="alert">
+        <strong>No fue posible preparar el checkout.</strong>
+        <span>{{ errorMessage() }}</span>
+        <p-button label="Reintentar" icon="pi pi-refresh" severity="secondary" (onClick)="loadSummary()" />
+        <a routerLink="/carrito">Volver al carrito</a>
+      </div>
+    } @else if (summary(); as checkout) {
+      @if (checkout.details.length === 0) {
+        <div class="checkout-state">
+          <strong>Tu carrito está vacío.</strong>
+          <span>Agrega productos antes de confirmar un pedido.</span>
+          <p-button label="Ir al carrito" icon="pi pi-arrow-left" routerLink="/carrito" />
+        </div>
+      } @else {
+        @if (errorMessage()) {
+          <p class="checkout-error" role="alert">{{ errorMessage() }}</p>
+        }
+
+        <div class="checkout-layout">
+          <form class="buyer-form" [formGroup]="form" (ngSubmit)="submit()">
+            <section class="form-section">
+              <span class="section-kicker">COMPRADOR</span>
+              <h2>Tus datos</h2>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="checkout-first-name">Nombres</label>
+                  <input id="checkout-first-name" pInputText formControlName="firstName" autocomplete="given-name" />
+                  @if (submitted() && form.controls.firstName.invalid) {
+                    <small>Ingresa tus nombres (máximo 100 caracteres).</small>
+                  }
+                </div>
+                <div class="form-field">
+                  <label for="checkout-surname">Apellidos</label>
+                  <input id="checkout-surname" pInputText formControlName="surName" autocomplete="family-name" />
+                  @if (submitted() && form.controls.surName.invalid) {
+                    <small>Ingresa tus apellidos (máximo 100 caracteres).</small>
+                  }
+                </div>
+                <div class="form-field">
+                  <label for="checkout-document-type">Tipo de documento (opcional)</label>
+                  <input id="checkout-document-type" pInputText formControlName="documentType" autocomplete="off" />
+                </div>
+                <div class="form-field">
+                  <label for="checkout-document-number">Número de documento (opcional)</label>
+                  <input id="checkout-document-number" pInputText formControlName="documentNumber" autocomplete="off" />
+                </div>
+                @if (submitted() && documentPairInvalid()) {
+                  <small class="form-wide">Completa ambos campos del documento o deja ambos vacíos.</small>
+                }
+                <div class="form-field form-wide">
+                  <label for="checkout-phone">Teléfono</label>
+                  <input id="checkout-phone" pInputText type="tel" formControlName="phone" autocomplete="tel" />
+                  @if (submitted() && form.controls.phone.invalid) {
+                    <small>Ingresa un teléfono (máximo 30 caracteres).</small>
+                  }
+                </div>
+              </div>
+            </section>
+
+            <section class="form-section">
+              <span class="section-kicker">ENTREGA</span>
+              <h2>¿Dónde lo enviamos?</h2>
+              <div class="form-grid">
+                <div class="form-field form-wide">
+                  <label for="checkout-delivery-type">Tipo de entrega</label>
+                  <input id="checkout-delivery-type" pInputText formControlName="deliveryType" autocomplete="off" />
+                  @if (submitted() && form.controls.deliveryType.invalid) {
+                    <small>Indica el tipo de entrega (máximo 50 caracteres).</small>
+                  }
+                </div>
+                <div class="form-field form-wide">
+                  <label for="checkout-address">Dirección</label>
+                  <input id="checkout-address" pInputText formControlName="deliveryAddress" autocomplete="street-address" />
+                  @if (submitted() && form.controls.deliveryAddress.invalid) {
+                    <small>Ingresa una dirección (máximo 255 caracteres).</small>
+                  }
+                </div>
+                <div class="form-field form-wide">
+                  <label for="checkout-reference">Referencia de entrega (opcional)</label>
+                  <input id="checkout-reference" pInputText formControlName="deliveryReference" autocomplete="off" />
+                  <small>Se guardará junto al pedido como nota de entrega.</small>
+                </div>
+              </div>
+            </section>
+
+            <p class="checkout-disclaimer">
+              Al confirmar, registraremos el pedido pendiente. No se realizará un cobro ni se descontará stock en este paso.
+            </p>
+            <p-button
+              type="submit"
+              label="Confirmar pedido"
+              icon="pi pi-check"
+              [loading]="submitting()"
+              [disabled]="submitting()"
+            />
+          </form>
+
+          <aside class="checkout-summary">
+            <h2>Resumen del pedido</h2>
+            @for (line of checkout.details; track line.idCartDetail) {
+              <article class="checkout-line">
+                <div>
+                  <strong>{{ line.productName }}</strong>
+                  <span>Talla {{ line.size ?? '—' }} · {{ line.color ?? '—' }} · Cantidad {{ line.quantity }}</span>
+                  <small>{{ line.unitPrice | penCurrency }} por unidad</small>
+                </div>
+                <strong>{{ line.subtotal | penCurrency }}</strong>
+              </article>
+            }
+            <div class="totals-row"><span>Base imponible</span><strong>{{ checkout.subtotal | penCurrency }}</strong></div>
+            <div class="totals-row"><span>IGV (18%, incluido)</span><strong>{{ checkout.igv | penCurrency }}</strong></div>
+            <div class="totals-row totals-grand"><span>Total</span><strong>{{ checkout.total | penCurrency }}</strong></div>
+            <p>Precios, stock e impuestos se vuelven a validar en el servidor al confirmar.</p>
+          </aside>
+        </div>
+      }
+    }
+  </section>
+</app-page-container>
