@@ -9,12 +9,12 @@ import { RequestBuilder } from '../../request-builder';
 
 
 export interface Apicategorydelete$Params {
+  id: string;
 }
 
-export function apicategorydelete(http: HttpClient, rootUrl: string, params?: Apicategorydelete$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apicategorydelete(http: HttpClient, rootUrl: string, params: Apicategorydelete$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, apicategorydelete.PATH, 'delete');
-  if (params) {
-  }
+  rb.path('id', params.id);
 
   return http.request(
     rb.build({ responseType: 'text', accept: '*/*', context })
@@ -26,4 +26,4 @@ export function apicategorydelete(http: HttpClient, rootUrl: string, params?: Ap
   );
 }
 
-apicategorydelete.PATH = '/api/category/2a7bcdc1-c78c-43b1-8c64-18d9be14ea32';
+apicategorydelete.PATH = '/api/category/{id}';

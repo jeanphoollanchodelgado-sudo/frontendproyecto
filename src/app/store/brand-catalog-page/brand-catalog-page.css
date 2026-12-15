@@ -1,0 +1,145 @@
+.brand-page {
+  min-height: 55vh;
+  padding-block: 3.5rem 5rem;
+}
+
+.brand-heading {
+  max-width: 46rem;
+}
+
+.brand-page h1 {
+  margin: 0.65rem 0 0.55rem;
+  color: #292c30;
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  letter-spacing: -0.06em;
+  line-height: 1.05;
+}
+
+.brand-intro {
+  margin: 0;
+  color: #292c30;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.brand-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 1.1rem;
+  margin: 2.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brand-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  min-height: 142px;
+  padding: 1rem;
+  border: 1px solid #e7e5df;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(34 35 37 / 4%);
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.brand-card:hover {
+  transform: translateY(-3px);
+  border-color: #d9c4a8;
+  box-shadow: 0 14px 30px rgb(34 35 37 / 9%);
+}
+
+.brand-logo {
+  position: relative;
+  display: grid;
+  width: 76px;
+  height: 76px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #f0eee9;
+  border-radius: 12px;
+  color: #315e49;
+  background: #f7f8f5;
+  font-size: 1.2rem;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.brand-logo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0.45rem;
+  background: #fff;
+  object-fit: contain;
+}
+
+.brand-copy {
+  min-width: 0;
+  padding-right: 0.65rem;
+}
+
+.brand-copy h2 {
+  margin: 0 0 0.4rem;
+  color: #292c30;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.brand-copy p {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: #292c30;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.brand-card-mark {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
+  color: #a7aaa4;
+  font-size: 0.8rem;
+}
+
+.brand-state {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  margin-top: 2rem;
+  padding: 2rem;
+  border: 1px dashed #e2e4df;
+  border-radius: 12px;
+  color: #626a74;
+  text-align: center;
+}
+
+.brand-state p {
+  margin: 0;
+}
+
+.brand-state button {
+  padding: 0.65rem 0.9rem;
+  border: 0;
+  border-radius: 7px;
+  color: #fff;
+  background: #315e49;
+  cursor: pointer;
+}
+
+.brand-error {
+  color: #b23c31;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-card {
+    transition: none;
+  }
+}

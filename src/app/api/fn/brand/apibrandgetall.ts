@@ -6,23 +6,22 @@ import { Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
+import { Brand } from '../../../core/models/brand.models';
 
 
 export interface Apibrandgetall$Params {
 }
 
-export function apibrandgetall(http: HttpClient, rootUrl: string, params?: Apibrandgetall$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apibrandgetall(http: HttpClient, rootUrl: string, params?: Apibrandgetall$Params, context?: HttpContext): Observable<StrictHttpResponse<Brand[]>> {
   const rb = new RequestBuilder(rootUrl, apibrandgetall.PATH, 'get');
   if (params) {
   }
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<Brand[]> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<Brand[]>)
   );
 }
 

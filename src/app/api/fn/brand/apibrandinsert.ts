@@ -8,24 +8,23 @@ import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
 import { ApibrandinsertRequest } from '../../models/apibrandinsert-request';
+import { Brand } from '../../../core/models/brand.models';
 
 export interface Apibrandinsert$Params {
       body?: ApibrandinsertRequest
 }
 
-export function apibrandinsert(http: HttpClient, rootUrl: string, params?: Apibrandinsert$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apibrandinsert(http: HttpClient, rootUrl: string, params?: Apibrandinsert$Params, context?: HttpContext): Observable<StrictHttpResponse<Brand>> {
   const rb = new RequestBuilder(rootUrl, apibrandinsert.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<Brand> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<Brand>)
   );
 }
 

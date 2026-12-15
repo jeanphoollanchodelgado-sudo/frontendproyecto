@@ -6,24 +6,23 @@ import { Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
+import { Product } from '../../../core/models/product.models';
 
 
 export interface Apiproductgetbyid$Params {
+  id: string;
 }
 
-export function apiproductgetbyid(http: HttpClient, rootUrl: string, params?: Apiproductgetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apiproductgetbyid(http: HttpClient, rootUrl: string, params: Apiproductgetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<Product>> {
   const rb = new RequestBuilder(rootUrl, apiproductgetbyid.PATH, 'get');
-  if (params) {
-  }
+  rb.path('id', params.id);
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<Product> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<Product>)
   );
 }
 
-apiproductgetbyid.PATH = '/api/product/0e01abeb-0505-43b0-8c6f-13d36d1aa569';
+apiproductgetbyid.PATH = '/api/product/{id}';

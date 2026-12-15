@@ -8,25 +8,24 @@ import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
 import { ApicategoryupdateRequest } from '../../models/apicategoryupdate-request';
+import { Category } from '../../../core/models/category.models';
 
 export interface Apicategoryupdate$Params {
+  id: string;
       body?: ApicategoryupdateRequest
 }
 
-export function apicategoryupdate(http: HttpClient, rootUrl: string, params?: Apicategoryupdate$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apicategoryupdate(http: HttpClient, rootUrl: string, params: Apicategoryupdate$Params, context?: HttpContext): Observable<StrictHttpResponse<Category>> {
   const rb = new RequestBuilder(rootUrl, apicategoryupdate.PATH, 'put');
-  if (params) {
-    rb.body(params.body, 'application/json');
-  }
+  rb.path('id', params.id);
+  rb.body(params.body, 'application/json');
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<Category> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<Category>)
   );
 }
 
-apicategoryupdate.PATH = '/api/category/2a7bcdc1-c78c-43b1-8c64-18d9be14ea32';
+apicategoryupdate.PATH = '/api/category/{id}';

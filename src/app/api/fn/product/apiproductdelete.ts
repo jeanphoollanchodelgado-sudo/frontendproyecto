@@ -9,12 +9,12 @@ import { RequestBuilder } from '../../request-builder';
 
 
 export interface Apiproductdelete$Params {
+  id: string;
 }
 
-export function apiproductdelete(http: HttpClient, rootUrl: string, params?: Apiproductdelete$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apiproductdelete(http: HttpClient, rootUrl: string, params: Apiproductdelete$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
   const rb = new RequestBuilder(rootUrl, apiproductdelete.PATH, 'delete');
-  if (params) {
-  }
+  rb.path('id', params.id);
 
   return http.request(
     rb.build({ responseType: 'text', accept: '*/*', context })
@@ -26,4 +26,4 @@ export function apiproductdelete(http: HttpClient, rootUrl: string, params?: Api
   );
 }
 
-apiproductdelete.PATH = '/api/product/0e01abeb-0505-43b0-8c6f-13d36d1aa569';
+apiproductdelete.PATH = '/api/product/{id}';

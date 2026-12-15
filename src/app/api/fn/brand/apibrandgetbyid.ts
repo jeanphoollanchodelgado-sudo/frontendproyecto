@@ -6,24 +6,23 @@ import { Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
+import { Brand } from '../../../core/models/brand.models';
 
 
 export interface Apibrandgetbyid$Params {
+  id: string;
 }
 
-export function apibrandgetbyid(http: HttpClient, rootUrl: string, params?: Apibrandgetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apibrandgetbyid(http: HttpClient, rootUrl: string, params: Apibrandgetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<Brand>> {
   const rb = new RequestBuilder(rootUrl, apibrandgetbyid.PATH, 'get');
-  if (params) {
-  }
+  rb.path('id', params.id);
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<Brand> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<Brand>)
   );
 }
 
-apibrandgetbyid.PATH = '/api/brand/7dce6e89-f6ed-4313-83d0-acf5cdaf4e4f';
+apibrandgetbyid.PATH = '/api/brand/{id}';

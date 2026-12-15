@@ -9,21 +9,19 @@ import { RequestBuilder } from '../../request-builder';
 
 
 export interface Apiproductvariantdelete$Params {
+  id: string;
 }
 
-export function apiproductvariantdelete(http: HttpClient, rootUrl: string, params?: Apiproductvariantdelete$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apiproductvariantdelete(http: HttpClient, rootUrl: string, params: Apiproductvariantdelete$Params, context?: HttpContext): Observable<StrictHttpResponse<string>> {
   const rb = new RequestBuilder(rootUrl, apiproductvariantdelete.PATH, 'delete');
-  if (params) {
-  }
+  rb.path('id', params.id);
 
   return http.request(
     rb.build({ responseType: 'text', accept: '*/*', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<string> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<string>)
   );
 }
 
-apiproductvariantdelete.PATH = '/api/product-variant/33e19edc-8b9a-4c5a-afd1-eb16a8272439';
+apiproductvariantdelete.PATH = '/api/product-variant/{id}';

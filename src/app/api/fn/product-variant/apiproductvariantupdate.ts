@@ -8,25 +8,24 @@ import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
 import { ApiproductvariantupdateRequest } from '../../models/apiproductvariantupdate-request';
+import { ProductVariant } from '../../../core/models/product-variant.models';
 
 export interface Apiproductvariantupdate$Params {
+  id: string;
       body?: ApiproductvariantupdateRequest
 }
 
-export function apiproductvariantupdate(http: HttpClient, rootUrl: string, params?: Apiproductvariantupdate$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apiproductvariantupdate(http: HttpClient, rootUrl: string, params: Apiproductvariantupdate$Params, context?: HttpContext): Observable<StrictHttpResponse<ProductVariant>> {
   const rb = new RequestBuilder(rootUrl, apiproductvariantupdate.PATH, 'put');
-  if (params) {
-    rb.body(params.body, 'application/json');
-  }
+  rb.path('id', params.id);
+  rb.body(params.body, 'application/json');
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<ProductVariant> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<ProductVariant>)
   );
 }
 
-apiproductvariantupdate.PATH = '/api/product-variant/33e19edc-8b9a-4c5a-afd1-eb16a8272439';
+apiproductvariantupdate.PATH = '/api/product-variant/{id}';

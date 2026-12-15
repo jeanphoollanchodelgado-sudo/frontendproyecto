@@ -6,23 +6,22 @@ import { Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
+import { Category } from '../../../core/models/category.models';
 
 
 export interface Apicategorygetall$Params {
 }
 
-export function apicategorygetall(http: HttpClient, rootUrl: string, params?: Apicategorygetall$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apicategorygetall(http: HttpClient, rootUrl: string, params?: Apicategorygetall$Params, context?: HttpContext): Observable<StrictHttpResponse<Category[]>> {
   const rb = new RequestBuilder(rootUrl, apicategorygetall.PATH, 'get');
   if (params) {
   }
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<Category[]> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<Category[]>)
   );
 }
 

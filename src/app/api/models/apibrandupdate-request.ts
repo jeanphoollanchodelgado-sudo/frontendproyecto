@@ -3,5 +3,6 @@
 
 export interface ApibrandupdateRequest {
   description?: string;
+  logoUrl?: string;
   name?: string;
 }

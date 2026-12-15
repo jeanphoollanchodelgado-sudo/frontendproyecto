@@ -6,24 +6,23 @@ import { Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
+import { Category } from '../../../core/models/category.models';
 
 
 export interface Apicategorygetbyid$Params {
+  id: string;
 }
 
-export function apicategorygetbyid(http: HttpClient, rootUrl: string, params?: Apicategorygetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apicategorygetbyid(http: HttpClient, rootUrl: string, params: Apicategorygetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<Category>> {
   const rb = new RequestBuilder(rootUrl, apicategorygetbyid.PATH, 'get');
-  if (params) {
-  }
+  rb.path('id', params.id);
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<Category> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<Category>)
   );
 }
 
-apicategorygetbyid.PATH = '/api/category/2a7bcdc1-c78c-43b1-8c64-18d9be14ea32';
+apicategorygetbyid.PATH = '/api/category/{id}';
