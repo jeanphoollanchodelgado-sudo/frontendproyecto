@@ -6,24 +6,22 @@ import { Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
-
+import { Payment } from '../../../core/models/payment.models';
 
 export interface Apipaymentgetbyid$Params {
+  id: string;
 }
 
-export function apipaymentgetbyid(http: HttpClient, rootUrl: string, params?: Apipaymentgetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apipaymentgetbyid(http: HttpClient, rootUrl: string, params: Apipaymentgetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<Payment>> {
   const rb = new RequestBuilder(rootUrl, apipaymentgetbyid.PATH, 'get');
-  if (params) {
-  }
+  rb.path('id', params.id);
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<Payment> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<Payment>)
   );
 }
 
-apipaymentgetbyid.PATH = '/api/payment/835ee72b-3590-4316-9340-063b5c31fcfd';
+apipaymentgetbyid.PATH = '/api/payment/{id}';

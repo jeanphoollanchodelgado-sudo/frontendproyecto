@@ -6,24 +6,22 @@ import { Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
-
+import { Receipt } from '../../../core/models/receipt.models';
 
 export interface Apireceiptgetbyid$Params {
+  id: string;
 }
 
-export function apireceiptgetbyid(http: HttpClient, rootUrl: string, params?: Apireceiptgetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apireceiptgetbyid(http: HttpClient, rootUrl: string, params: Apireceiptgetbyid$Params, context?: HttpContext): Observable<StrictHttpResponse<Receipt>> {
   const rb = new RequestBuilder(rootUrl, apireceiptgetbyid.PATH, 'get');
-  if (params) {
-  }
+  rb.path('idReceipt', params.id);
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<Receipt> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<Receipt>)
   );
 }
 
-apireceiptgetbyid.PATH = '/api/receipt/0589369d-53c5-43c5-8f5b-cef8049e5076';
+apireceiptgetbyid.PATH = '/api/receipt/{idReceipt}';

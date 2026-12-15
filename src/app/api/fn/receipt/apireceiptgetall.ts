@@ -6,23 +6,22 @@ import { Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
+import { Receipt } from '../../../core/models/receipt.models';
 
 
 export interface Apireceiptgetall$Params {
 }
 
-export function apireceiptgetall(http: HttpClient, rootUrl: string, params?: Apireceiptgetall$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apireceiptgetall(http: HttpClient, rootUrl: string, params?: Apireceiptgetall$Params, context?: HttpContext): Observable<StrictHttpResponse<Receipt[]>> {
   const rb = new RequestBuilder(rootUrl, apireceiptgetall.PATH, 'get');
   if (params) {
   }
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<Receipt[]> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<Receipt[]>)
   );
 }
 

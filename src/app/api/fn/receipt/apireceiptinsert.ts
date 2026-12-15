@@ -8,24 +8,23 @@ import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
 
 import { ApireceiptinsertRequest } from '../../models/apireceiptinsert-request';
+import { Receipt } from '../../../core/models/receipt.models';
 
 export interface Apireceiptinsert$Params {
       body?: ApireceiptinsertRequest
 }
 
-export function apireceiptinsert(http: HttpClient, rootUrl: string, params?: Apireceiptinsert$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apireceiptinsert(http: HttpClient, rootUrl: string, params?: Apireceiptinsert$Params, context?: HttpContext): Observable<StrictHttpResponse<Receipt>> {
   const rb = new RequestBuilder(rootUrl, apireceiptinsert.PATH, 'post');
   if (params) {
     rb.body(params.body, 'application/json');
   }
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<Receipt> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<Receipt>)
   );
 }
 

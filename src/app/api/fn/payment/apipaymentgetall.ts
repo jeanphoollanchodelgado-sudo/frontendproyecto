@@ -6,23 +6,22 @@ import { Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
 import { StrictHttpResponse } from '../../strict-http-response';
 import { RequestBuilder } from '../../request-builder';
+import { Payment } from '../../../core/models/payment.models';
 
 
 export interface Apipaymentgetall$Params {
 }
 
-export function apipaymentgetall(http: HttpClient, rootUrl: string, params?: Apipaymentgetall$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+export function apipaymentgetall(http: HttpClient, rootUrl: string, params?: Apipaymentgetall$Params, context?: HttpContext): Observable<StrictHttpResponse<Payment[]>> {
   const rb = new RequestBuilder(rootUrl, apipaymentgetall.PATH, 'get');
   if (params) {
   }
 
   return http.request(
-    rb.build({ responseType: 'text', accept: '*/*', context })
+    rb.build({ responseType: 'json', accept: 'application/json', context })
   ).pipe(
-    filter((r: any): r is HttpResponse<any> => r instanceof HttpResponse),
-    map((r: HttpResponse<any>) => {
-      return (r as HttpResponse<any>).clone({ body: undefined }) as StrictHttpResponse<void>;
-    })
+    filter((response): response is HttpResponse<Payment[]> => response instanceof HttpResponse),
+    map((response) => response as StrictHttpResponse<Payment[]>)
   );
 }
 
