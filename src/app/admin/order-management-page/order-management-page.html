@@ -84,14 +84,18 @@
                   </div>
                 </td>
                 <td>{{ order.orderDate ? (order.orderDate | date:'medium') : '—' }}</td>
-                <td><p-tag [value]="statusLabel(order.status)" [severity]="statusSeverity(order.status)" /></td>
+                <td>
+                  <span
+                    class="status-badge order-status"
+                    [attr.data-severity]="statusSeverity(order.status)"
+                  >{{ statusLabel(order.status) }}</span>
+                </td>
                 <td>{{ order.paymentMethod || '—' }}</td>
                 <td>
-                  @if (order.paymentStatus) {
-                    <p-tag [value]="order.paymentStatus" [severity]="paymentStatusSeverity(order.paymentStatus)" />
-                  } @else {
-                    Sin pago
-                  }
+                  <span
+                    class="status-badge"
+                    [attr.data-severity]="paymentStatusSeverity(order.paymentStatus ?? null)"
+                  >{{ paymentStatusLabel(order.paymentStatus ?? null) }}</span>
                 </td>
                 <td class="amount-cell">
                   @if (order.total !== null && order.total !== undefined) {
@@ -157,7 +161,15 @@
         <div><dt>Identificador del cliente</dt><dd>{{ order.idCustomer }}</dd></div>
         <div><dt>Código</dt><dd>{{ order.orderCode }}</dd></div>
         <div><dt>Fecha</dt><dd>{{ order.orderDate ? (order.orderDate | date:'medium') : '—' }}</dd></div>
-        <div><dt>Estado del pedido</dt><dd><p-tag [value]="statusLabel(order.status)" [severity]="statusSeverity(order.status)" /></dd></div>
+        <div>
+          <dt>Estado del pedido</dt>
+          <dd>
+            <span
+              class="status-badge order-status"
+              [attr.data-severity]="statusSeverity(order.status)"
+            >{{ statusLabel(order.status) }}</span>
+          </dd>
+        </div>
         <div class="fact-wide">
           <dt>Estado del pago</dt>
           <dd>
@@ -169,7 +181,10 @@
               <span class="payment-statuses">
                 @for (payment of orderPayments(); track payment.idPayment) {
                   <span class="payment-record">
-                    <p-tag [value]="payment.status" [severity]="paymentStatusSeverity(payment.status)" />
+                <span
+                  class="status-badge"
+                  [attr.data-severity]="paymentStatusSeverity(payment.status)"
+                >{{ paymentStatusLabel(payment.status) }}</span>
                     {{ payment.paymentMethod }} · {{ payment.amount | penCurrency }}
                   </span>
                 }

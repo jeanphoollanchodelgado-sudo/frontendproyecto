@@ -11,6 +11,10 @@ import { PaymentApiService } from '../../core/services/payment-api.service';
 import { LoadingIndicatorComponent } from '../../shared/loading-indicator/loading-indicator';
 import { PageContainerComponent } from '../../shared/page-container/page-container';
 import { PenCurrencyPipe } from '../../shared/pen-currency.pipe';
+import {
+  paymentStatusLabel as formatPaymentStatus,
+  paymentStatusSeverity as getPaymentStatusSeverity
+} from '../../shared/payment-status';
 
 @Component({
   selector: 'app-payment-management-page',
@@ -95,21 +99,11 @@ export class PaymentManagementPageComponent implements OnInit {
     }
   }
 
-  paymentStatusSeverity(status: string): 'success' | 'warn' | 'danger' | 'secondary' {
-    switch (status.trim().toLocaleLowerCase()) {
-      case 'approved':
-      case 'aprobado':
-      case 'pagado':
-        return 'success';
-      case 'pendiente':
-      case 'pending':
-        return 'warn';
-      case 'rechazado':
-      case 'rejected':
-        return 'danger';
-      default:
-        return 'secondary';
-    }
+  paymentStatusLabel(status: string | null): string {
+    return formatPaymentStatus(status);
   }
 
+  paymentStatusSeverity(status: string | null): 'success' | 'warn' | 'danger' | 'secondary' {
+    return getPaymentStatusSeverity(status);
+  }
 }

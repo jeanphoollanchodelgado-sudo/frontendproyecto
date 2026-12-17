@@ -17,6 +17,14 @@ import { ReceiptApiService } from '../../core/services/receipt-api.service';
 import { LoadingIndicatorComponent } from '../../shared/loading-indicator/loading-indicator';
 import { PageContainerComponent } from '../../shared/page-container/page-container';
 import { PenCurrencyPipe } from '../../shared/pen-currency.pipe';
+import {
+  paymentStatusLabel as formatPaymentStatus,
+  paymentStatusSeverity as getPaymentStatusSeverity
+} from '../../shared/payment-status';
+import {
+  orderStatusLabel as formatOrderStatus,
+  orderStatusSeverity as getOrderStatusSeverity
+} from '../../shared/order-status';
 
 @Component({
   selector: 'app-order-management-page',
@@ -278,36 +286,18 @@ export class OrderManagementPageComponent implements OnDestroy, OnInit {
   }
 
   statusLabel(status: string | null): string {
-    return status?.trim() || 'No informado';
+    return formatOrderStatus(status);
   }
 
-  statusSeverity(status: string | null): 'success' | 'warn' | 'secondary' {
-    switch (status?.trim().toLocaleLowerCase()) {
-      case 'en_preparacion':
-      case 'enviado':
-      case 'entregado':
-        return 'success';
-      case 'pendiente_pago':
-      case 'pendiente':
-        return 'warn';
-      default:
-        return 'secondary';
-    }
+  statusSeverity(status: string | null): 'success' | 'warn' | 'danger' | 'secondary' {
+    return getOrderStatusSeverity(status);
   }
 
-  paymentStatusSeverity(status: string): 'success' | 'warn' | 'danger' | 'secondary' {
-    switch (status.trim().toLocaleLowerCase()) {
-      case 'pagado':
-      case 'approved':
-        return 'success';
-      case 'pendiente':
-      case 'pendiente_pago':
-        return 'warn';
-      case 'rechazado':
-      case 'rejected':
-        return 'danger';
-      default:
-        return 'secondary';
-    }
+  paymentStatusLabel(status: string | null): string {
+    return formatPaymentStatus(status);
+  }
+
+  paymentStatusSeverity(status: string | null): 'success' | 'warn' | 'danger' | 'secondary' {
+    return getPaymentStatusSeverity(status);
   }
 }

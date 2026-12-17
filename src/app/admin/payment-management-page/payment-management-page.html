@@ -84,7 +84,12 @@
                   </div>
                 </td>
                 <td>{{ payment.paymentDate ? (payment.paymentDate | date:'medium') : '—' }}</td>
-                <td><p-tag [value]="payment.status" [severity]="paymentStatusSeverity(payment.status)" /></td>
+                <td>
+                  <span
+                    class="status-badge"
+                    [attr.data-severity]="paymentStatusSeverity(payment.status)"
+                  >{{ paymentStatusLabel(payment.status) }}</span>
+                </td>
                 <td class="actions-cell">
                   <button
                     class="detail-action"
@@ -137,7 +142,15 @@
   } @else if (detailsPayment(); as payment) {
     <dl class="payment-facts">
       <div><dt>Identificador del pago</dt><dd>{{ payment.idPayment }}</dd></div>
-      <div><dt>Estado</dt><dd><p-tag [value]="payment.status" [severity]="paymentStatusSeverity(payment.status)" /></dd></div>
+      <div>
+        <dt>Estado</dt>
+        <dd>
+          <span
+            class="status-badge"
+            [attr.data-severity]="paymentStatusSeverity(payment.status)"
+          >{{ paymentStatusLabel(payment.status) }}</span>
+        </dd>
+      </div>
       <div><dt>Pedido</dt><dd>{{ payment.orderCode }}</dd></div>
       <div><dt>Identificador del pedido</dt><dd>{{ payment.idOrder }}</dd></div>
       <div><dt>Importe</dt><dd>{{ payment.amount | penCurrency }}</dd></div>

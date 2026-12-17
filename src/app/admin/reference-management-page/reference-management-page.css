@@ -254,29 +254,6 @@
   border-top: 1px solid #e9ebef;
 }
 
-.record-details {
-  display: grid;
-  gap: 0.9rem;
-  margin: 0;
-}
-
-.record-details > div {
-  display: grid;
-  gap: 0.3rem;
-}
-
-.record-details dt {
-  color: #626a74;
-  font-size: 0.7rem;
-}
-
-.record-details dd {
-  margin: 0;
-  color: #292c30;
-  font-size: 0.84rem;
-  overflow-wrap: anywhere;
-}
-
 @media (max-width: 760px) {
   .page-heading {
     align-items: flex-start;
@@ -302,4 +279,5 @@
   .form-actions p-button {
     width: 100%;
   }
+
 }

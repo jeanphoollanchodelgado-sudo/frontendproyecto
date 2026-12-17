@@ -10,6 +10,7 @@ import { UserCreateRequest, UserReference, UserRole, UserStatus, UserUpdateReque
 import { KeycloakService } from '../../core/services/keycloak.service';
 import { getApiErrorMessage } from '../../core/services/api-error-message';
 import { UserApiService } from '../../core/services/user-api.service';
+import { confirmSaveAction } from '../../shared/confirm-save-action';
 import { LoadingIndicatorComponent } from '../../shared/loading-indicator/loading-indicator';
 import { PageContainerComponent } from '../../shared/page-container/page-container';
 
@@ -182,37 +183,70 @@ export class UserManagementPageComponent implements OnInit {
       return;
     }
 
+    const editing = this.editingUser();
+    if (editing) {
+      const request: UserUpdateRequest = {
+        firstName: value.firstName.trim(),
+        surName: value.surName.trim(),
+        email: value.email.trim(),
+        role: value.role
+      };
+      confirmSaveAction(
+        this.confirmationService,
+        `¿Confirmar los cambios del usuario "${request.email}"?`,
+        () => {
+          void this.persistUser(
+            editing,
+            () => this.userApi.updateUser(editing.idUser, request),
+            'Usuario actualizado',
+            'Los cambios se guardaron correctamente.'
+          );
+        }
+      );
+      return;
+    }
+
+    const request: UserCreateRequest = {
+      firstName: value.firstName.trim(),
+      surName: value.surName.trim(),
+      email: value.email.trim(),
+      password: value.password,
+      role: value.role,
+      status: value.status as UserStatus
+    };
+    confirmSaveAction(
+      this.confirmationService,
+      `¿Confirmar el registro del usuario "${request.email}"?`,
+      () => {
+        void this.persistUser(
+          null,
+          () => this.userApi.createUser(request),
+          'Usuario registrado',
+          'La cuenta se creó correctamente.'
+        );
+      }
+    );
+  }
+
+  private async persistUser(
+    editing: UserReference | null,
+    save: () => Promise<UserReference>,
+    successSummary: string,
+    successDetail: string
+  ): Promise<void> {
     this.saving.set(true);
     try {
-      const editing = this.editingUser();
-      let saved: UserReference;
-      if (editing) {
-        const request: UserUpdateRequest = {
-          firstName: value.firstName.trim(),
-          surName: value.surName.trim(),
-          email: value.email.trim(),
-          role: value.role
-        };
-        saved = await this.userApi.updateUser(editing.idUser, request);
-        this.messageService.add({ severity: 'success', summary: 'Usuario actualizado', detail: 'Los cambios se guardaron correctamente.' });
-      } else {
-        const request: UserCreateRequest = {
-          firstName: value.firstName.trim(),
-          surName: value.surName.trim(),
-          email: value.email.trim(),
-          password: value.password,
-          role: value.role,
-          status: value.status as UserStatus
-        };
-        saved = await this.userApi.createUser(request);
-        this.messageService.add({ severity: 'success', summary: 'Usuario registrado', detail: 'La cuenta se creó correctamente.' });
-      }
-
+      const saved = await save();
       this.users.update((users) => editing
         ? users.map((user) => user.idUser === saved.idUser ? saved : user)
         : [saved, ...users]);
       this.formVisible.set(false);
       this.editingUser.set(null);
+      this.messageService.add({
+        severity: 'success',
+        summary: successSummary,
+        detail: successDetail
+      });
     } catch (error: unknown) {
       this.formError.set(getApiErrorMessage(error, 'No se pudieron guardar los cambios.'));
     } finally {

@@ -14,6 +14,7 @@ import { Category } from '../../core/models/category.models';
 import { getApiErrorMessage } from '../../core/services/api-error-message';
 import { BrandApiService } from '../../core/services/brand-api.service';
 import { CategoryApiService } from '../../core/services/category-api.service';
+import { confirmSaveAction } from '../../shared/confirm-save-action';
 import { LoadingIndicatorComponent } from '../../shared/loading-indicator/loading-indicator';
 import { PageContainerComponent } from '../../shared/page-container/page-container';
 
@@ -62,7 +63,7 @@ const nonBlank: ValidatorFn = (control) =>
     PageContainerComponent
   ],
   templateUrl: './reference-management-page.html',
-  styleUrl: './reference-management-page.css'
+  styleUrls: ['./reference-management-page.css', './reference-detail.css']
 })
 export class ReferenceManagementPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
@@ -172,6 +173,19 @@ export class ReferenceManagementPageComponent implements OnInit {
       ...(this.catalogKind === 'brand' ? { logoUrl: values.logoUrl.trim() || null } : {})
     };
     const editing = this.editingRecord();
+    confirmSaveAction(
+      this.confirmationService,
+      editing
+        ? `¿Confirmar los cambios de la ${this.singularTitle} "${request.name}"?`
+        : `¿Confirmar el registro de la ${this.singularTitle} "${request.name}"?`,
+      () => this.persistAndUpdate(editing, request)
+    );
+  }
+
+  private async persistAndUpdate(
+    editing: CatalogRecord | null,
+    request: CatalogUpsertRequest
+  ): Promise<void> {
     this.saving.set(true);
 
     try {

@@ -45,6 +45,9 @@ describe('PaymentManagementPageComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('PED-AB12CD34');
     expect(fixture.nativeElement.textContent).not.toContain('Nueva simulación');
     expect(fixture.nativeElement.textContent).not.toContain('Simular pago');
+    expect(fixture.componentInstance.paymentStatusLabel('APPROVED')).toBe('Pagado');
+    expect(fixture.componentInstance.paymentStatusLabel('PAGADO')).toBe('Pagado');
+    expect(fixture.componentInstance.paymentStatusLabel('PENDIENTE')).toBe('Pendiente');
   });
 
   it('loads payment detail from the API by payment identifier', async () => {
