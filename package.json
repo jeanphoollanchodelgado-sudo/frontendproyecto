@@ -6,7 +6,7 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test --coverage --coverage-reporters=lcov --coverage-include=src/**/*.ts --coverage-exclude=src/**/*.spec.ts --runner-config=vitest.config.ts"
   },
   "private": true,
   "packageManager": "npm@11.8.0",
@@ -29,6 +29,7 @@
     "@angular/build": "^21.2.31",
     "@angular/cli": "^21.2.31",
     "@angular/compiler-cli": "^21.2.0",
+    "@vitest/coverage-v8": "^4.0.8",
     "jsdom": "^28.0.0",
     "prettier": "^3.8.1",
     "typescript": "~5.9.2",
