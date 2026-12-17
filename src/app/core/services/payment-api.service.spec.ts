@@ -72,7 +72,7 @@ describe('PaymentApiService', () => {
     await expect(result).resolves.toEqual(approved);
   });
 
-  it('simulates a client payment for its order without card details', async () => {
+  it('sends the selected method and simulation result for the client order payment', async () => {
     const paid: Payment = { ...payment, status: 'PAGADO', paymentMethod: 'YAPE_SIMULADO' };
     const result = service.simulateMyOrderPayment('order-123', {
       paymentMethod: 'YAPE_SIMULADO',
