@@ -88,6 +88,13 @@ export class KeycloakService {
     return this.keycloak.tokenParsed?.sub;
   }
 
+  getFirstName(): string | undefined {
+    const givenName = this.keycloak.tokenParsed?.['given_name'];
+    return typeof givenName === 'string' && givenName.trim()
+      ? givenName.trim()
+      : this.getUsername();
+  }
+
   getFullName(): string | undefined {
     const givenName = this.keycloak.tokenParsed?.['given_name'];
     const familyName = this.keycloak.tokenParsed?.['family_name'];

@@ -37,6 +37,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
       || backendUrl.pathname === '/api/brand'
       || backendUrl.pathname.startsWith('/api/brand/')
     );
+  const isClientPaymentOrReceiptRequest = backendUrl.pathname.startsWith('/api/payment/me/')
+    || backendUrl.pathname === '/api/receipt/me'
+    || backendUrl.pathname.startsWith('/api/receipt/me/');
 
   // Renovar el token antes de enviar la petición
   return from(keycloak.updateToken()).pipe(
@@ -66,12 +69,13 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         }
 
       } else if (error instanceof HttpErrorResponse && error.status === 403) {
-
-        messages.add({
-          severity: 'warn',
-          summary: 'Acceso denegado',
-          detail: 'Tu usuario no tiene permisos para realizar esta operación.'
-        });
+        if (!isClientPaymentOrReceiptRequest) {
+          messages.add({
+            severity: 'warn',
+            summary: 'Acceso denegado',
+            detail: 'Tu usuario no tiene permisos para realizar esta operación.'
+          });
+        }
 
       }
 
