@@ -57,7 +57,7 @@ export class OrderDetailPageComponent implements OnDestroy, OnInit {
   readonly receiptPreviewUrl = signal<SafeResourceUrl | null>(null);
 
   readonly receiptForm = new FormGroup({
-    receiptType: new FormControl<ReceiptType>('BOLETA', { nonNullable: true }),
+    receiptType: new FormControl<ReceiptType | ''>('', { nonNullable: true }),
     customerDocumentType: new FormControl('DNI', {
       nonNullable: true,
       validators: [Validators.required]
@@ -122,9 +122,20 @@ export class OrderDetailPageComponent implements OnDestroy, OnInit {
       return;
     }
     this.receiptTypeSelected.set(true);
-    this.receiptForm.controls.receiptType.setValue(type);
+    this.receiptError.set(null);
+    const controls = this.receiptForm.controls;
+    controls.receiptType.setValue(type);
     const documentType = type === 'FACTURA' ? 'RUC' : 'DNI';
-    this.receiptForm.controls.customerDocumentType.setValue(documentType);
+    controls.customerDocumentType.setValue(documentType);
+    controls.customerDocumentNumber.reset('');
+    controls.customerName.reset('');
+    controls.customerAddress.reset('');
+    controls.customerDocumentNumber.markAsPristine();
+    controls.customerDocumentNumber.markAsUntouched();
+    controls.customerName.markAsPristine();
+    controls.customerName.markAsUntouched();
+    controls.customerAddress.markAsPristine();
+    controls.customerAddress.markAsUntouched();
     this.updateDocumentValidators(documentType);
   }
 
@@ -133,7 +144,9 @@ export class OrderDetailPageComponent implements OnDestroy, OnInit {
     if (type !== 'DNI' && type !== 'RUC') {
       return;
     }
+    this.receiptError.set(null);
     this.receiptForm.controls.customerDocumentType.setValue(type);
+    this.receiptForm.controls.customerDocumentNumber.reset('');
     this.updateDocumentValidators(type);
   }
 
@@ -164,8 +177,10 @@ export class OrderDetailPageComponent implements OnDestroy, OnInit {
 
   async createReceipt(): Promise<void> {
     const currentOrder = this.order();
+    const receiptType = this.receiptForm.controls.receiptType.value;
     if (!currentOrder
       || !this.receiptTypeSelected()
+      || (receiptType !== 'BOLETA' && receiptType !== 'FACTURA')
       || this.receiptForm.invalid
       || this.receiptSubmitting()) {
       this.receiptForm.markAllAsTouched();
@@ -177,7 +192,7 @@ export class OrderDetailPageComponent implements OnDestroy, OnInit {
       const values = this.receiptForm.getRawValue();
       const request: ReceiptCreateRequest = {
         idOrder: currentOrder.idOrder,
-        receiptType: values.receiptType,
+        receiptType,
         customerDocumentType: values.customerDocumentType,
         customerDocumentNumber: values.customerDocumentNumber.trim(),
         customerName: values.customerName.trim(),

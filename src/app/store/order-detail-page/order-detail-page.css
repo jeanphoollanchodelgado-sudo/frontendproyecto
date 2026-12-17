@@ -7,6 +7,7 @@
 .order-detail-heading {
   display: grid;
   gap: 0.25rem;
+  color: #292c30;
 }
 
 .order-detail-eyebrow {
@@ -18,14 +19,12 @@
 
 .order-detail-heading h1 {
   margin: 0.25rem 0;
-  color: #292c30;
   font-size: clamp(1.8rem, 4vw, 2.5rem);
   letter-spacing: -0.05em;
 }
 
 .order-detail-heading p {
   margin: 0;
-  color: #292c30;
   font-size: 0.84rem;
 }
 
@@ -36,6 +35,7 @@
   border: 1px solid #e1c4a9;
   border-radius: 11px;
   background: #fff;
+  color: #292c30;
 }
 
 .order-detail-top,
@@ -52,14 +52,14 @@
 }
 
 .order-detail-top span,
-.order-detail-facts span {
-  color: #292c30;
+.order-detail-facts span,
+.order-line span,
+.order-line small {
   font-size: 0.68rem;
 }
 
 .order-detail-top strong,
 .order-detail-facts strong {
-  color: #292c30;
   font-size: 0.8rem;
   overflow-wrap: anywhere;
 }
@@ -76,7 +76,6 @@
   margin: 0.3rem 0 0;
   padding-top: 1rem;
   border-top: 1px solid #e9ebef;
-  color: #292c30;
   font-size: 0.95rem;
 }
 
@@ -90,19 +89,12 @@
   gap: 1rem;
   padding: 0.8rem 0;
   border-bottom: 1px solid #e9ebef;
-  color: #292c30;
   font-size: 0.78rem;
 }
 
 .order-line > div {
   display: grid;
   gap: 0.2rem;
-}
-
-.order-line span,
-.order-line small {
-  color: #292c30;
-  font-size: 0.68rem;
 }
 
 .order-totals {
@@ -116,7 +108,6 @@
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  color: #292c30;
   font-size: 0.78rem;
 }
 
@@ -146,7 +137,6 @@
 
 .order-payment > label,
 .receipt-field label {
-  color: #292c30;
   font-size: 0.74rem;
   font-weight: 600;
 }
@@ -234,13 +224,12 @@
   padding: 2rem;
   border: 1px dashed #e9ebef;
   border-radius: 12px;
-  color: #292c30;
   background: #fff8f1;
   text-align: center;
+  color: #292c30;
 }
 
 .order-detail-state strong {
-  color: #292c30;
   font-size: 0.92rem;
 }
 

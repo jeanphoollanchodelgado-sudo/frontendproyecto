@@ -26,7 +26,7 @@ export class StoreHeaderComponent {
   readonly isAuthenticated = computed(() => this.keycloak.authenticated);
   readonly isClient = computed(() => this.keycloak.hasRole('CLIENTE'));
   readonly profileName = computed(() => {
-    return this.keycloak.getFullName()
+    return this.keycloak.getFirstName()
       || this.keycloak.getEmail()?.split('@')[0]
       || this.keycloak.getUsername()
       || 'Mi perfil';

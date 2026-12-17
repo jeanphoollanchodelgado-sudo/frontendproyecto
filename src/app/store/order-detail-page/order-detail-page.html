@@ -129,6 +129,7 @@
                 <div class="receipt-field">
                   <label for="receipt-type">Selecciona tu comprobante</label>
                   <select id="receipt-type" formControlName="receiptType" (change)="selectReceiptType($event)">
+                    <option value="" disabled>Selecciona una opción</option>
                     <option value="BOLETA">Boleta</option>
                     <option value="FACTURA">Factura</option>
                   </select>
