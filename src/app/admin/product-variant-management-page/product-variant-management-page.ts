@@ -14,6 +14,7 @@ import { ProductApiService } from '../../core/services/product-api.service';
 import { ProductVariantApiService } from '../../core/services/product-variant-api.service';
 import { LoadingIndicatorComponent } from '../../shared/loading-indicator/loading-indicator';
 import { PageContainerComponent } from '../../shared/page-container/page-container';
+import { confirmSaveAction } from '../../shared/confirm-save-action';
 import { VariantDetailPanelComponent } from './variant-detail-panel';
 
 interface VariantFormValue {
@@ -185,6 +186,24 @@ export class ProductVariantManagementPageComponent implements OnInit {
       barcode: values.barcode.trim() || null
     };
     const editing = this.editingVariant();
+    const productName = this.products().find((product) => product.idProduct === request.idProduct)?.name
+      ?? editing?.productName
+      ?? 'el producto seleccionado';
+    confirmSaveAction(
+      this.confirmationService,
+      editing
+        ? `¿Confirmar los cambios de la variante de "${productName}", talla ${request.size}?`
+        : `¿Confirmar el registro de la variante para "${productName}", talla ${request.size}?`,
+      () => {
+        void this.persistVariant(request, editing);
+      }
+    );
+  }
+
+  private async persistVariant(
+    request: ProductVariantUpsertRequest,
+    editing: ProductVariant | null
+  ): Promise<void> {
     this.saving.set(true);
 
     try {
