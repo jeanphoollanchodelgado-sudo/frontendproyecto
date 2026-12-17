@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { MessageService } from 'primeng/api';
+import { ConfirmationService, MessageService } from 'primeng/api';
 import { ButtonModule } from 'primeng/button';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
@@ -16,6 +16,7 @@ import { getApiErrorMessage } from '../../core/services/api-error-message';
 import { ProductVariantApiService } from '../../core/services/product-variant-api.service';
 import { StockMovementApiService } from '../../core/services/stock-movement-api.service';
 import { UserApiService } from '../../core/services/user-api.service';
+import { confirmSaveAction } from '../../shared/confirm-save-action';
 import { LoadingIndicatorComponent } from '../../shared/loading-indicator/loading-indicator';
 import { PageContainerComponent } from '../../shared/page-container/page-container';
 
@@ -65,6 +66,7 @@ export class InventoryManagementPageComponent implements OnInit {
   private readonly variantApi = inject(ProductVariantApiService);
   private readonly stockMovementApi = inject(StockMovementApiService);
   private readonly userApi = inject(UserApiService);
+  private readonly confirmationService = inject(ConfirmationService);
   private readonly messageService = inject(MessageService);
 
   readonly variants = signal<ProductVariant[]>([]);
@@ -205,6 +207,17 @@ export class InventoryManagementPageComponent implements OnInit {
       quantity: values.quantity,
       description: values.description.trim() || null
     };
+    const movementType = this.movementTypeLabel(request.movementType).toLocaleLowerCase();
+    confirmSaveAction(
+      this.confirmationService,
+      `¿Confirmar el registro de ${movementType} de ${request.quantity} unidades?`,
+      () => {
+        void this.persistMovement(request);
+      }
+    );
+  }
+
+  private async persistMovement(request: StockMovementCreateRequest): Promise<void> {
     this.saving.set(true);
 
     try {
@@ -213,7 +226,7 @@ export class InventoryManagementPageComponent implements OnInit {
       this.messageService.add({
         severity: 'success',
         summary: 'Movimiento registrado',
-        detail: `${this.movementTypeLabel(saved.movementType)} de ${saved.quantity ?? values.quantity} unidades registrada.`
+        detail: `${this.movementTypeLabel(saved.movementType)} de ${saved.quantity ?? request.quantity} unidades registrada.`
       });
       void this.loadInventory();
     } catch (error: unknown) {

@@ -13,6 +13,7 @@ import { UserReference } from '../../core/models/user.models';
 import { getApiErrorMessage } from '../../core/services/api-error-message';
 import { CustomerApiService } from '../../core/services/customer-api.service';
 import { UserApiService } from '../../core/services/user-api.service';
+import { confirmSaveAction } from '../../shared/confirm-save-action';
 import { LoadingIndicatorComponent } from '../../shared/loading-indicator/loading-indicator';
 import { PageContainerComponent } from '../../shared/page-container/page-container';
 
@@ -211,6 +212,21 @@ export class CustomerManagementPageComponent implements OnInit {
       address: values.address.trim() || null
     };
     const editing = this.editingCustomer();
+    confirmSaveAction(
+      this.confirmationService,
+      editing
+        ? '¿Confirmar los cambios del cliente?'
+        : '¿Confirmar el registro del cliente vinculado al usuario seleccionado?',
+      () => {
+        void this.persistCustomer(request, editing);
+      }
+    );
+  }
+
+  private async persistCustomer(
+    request: CustomerUpsertRequest,
+    editing: Customer | null
+  ): Promise<void> {
     this.saving.set(true);
 
     try {

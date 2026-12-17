@@ -19,6 +19,7 @@ import { Product, ProductUpsertRequest } from '../../core/models/product.models'
 import { LoadingIndicatorComponent } from '../../shared/loading-indicator/loading-indicator';
 import { PageContainerComponent } from '../../shared/page-container/page-container';
 import { PenCurrencyPipe } from '../../shared/pen-currency.pipe';
+import { confirmSaveAction } from '../../shared/confirm-save-action';
 import { getProductImageSource, useProductImageFallback } from '../../shared/product-image';
 
 const nonBlank: ValidatorFn = (control) =>
@@ -219,6 +220,21 @@ export class ProductManagementPageComponent implements OnInit {
     };
 
     const productBeingEdited = this.editingProduct();
+    confirmSaveAction(
+      this.confirmationService,
+      productBeingEdited
+        ? `¿Confirmar los cambios del producto "${request.name}"?`
+        : `¿Confirmar el registro de "${request.name}"?`,
+      () => {
+        void this.persistProduct(request, productBeingEdited);
+      }
+    );
+  }
+
+  private async persistProduct(
+    request: ProductUpsertRequest,
+    productBeingEdited: Product | null
+  ): Promise<void> {
     this.saving.set(true);
 
     try {

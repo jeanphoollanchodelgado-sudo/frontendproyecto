@@ -16,6 +16,7 @@ import { ProductVariantApiService } from '../../core/services/product-variant-ap
 import { ReceiptApiService } from '../../core/services/receipt-api.service';
 import { StockMovementApiService } from '../../core/services/stock-movement-api.service';
 import { PageContainerComponent } from '../../shared/page-container/page-container';
+import { paymentStatusLabel } from '../../shared/payment-status';
 
 type DataSource =
   | 'products'
@@ -241,7 +242,9 @@ export class DashboardPageComponent implements OnInit {
 
   readonly paymentStatusCounts = computed(() => {
     const payments = this.payments();
-    return payments === null ? null : buildStatusCounts(payments.map((payment) => payment.status));
+    return payments === null
+      ? null
+      : buildStatusCounts(payments.map((payment) => payment.status), paymentStatusLabel);
   });
 
   readonly salesTrend = computed(() => {
@@ -520,19 +523,23 @@ function formatStatusLabel(status: string | null): string {
   return labels[normalized] ?? rawStatus.replaceAll('_', ' ');
 }
 
-function buildStatusCounts(statuses: Array<string | null>): StatusCount[] {
+function buildStatusCounts(
+  statuses: Array<string | null>,
+  labelForStatus: (status: string | null) => string = formatStatusLabel
+): StatusCount[] {
   const counts = new Map<string, { label: string; count: number }>();
   for (const status of statuses) {
     const rawLabel = status?.trim();
     if (!rawLabel) {
       continue;
     }
-    const key = rawLabel.toUpperCase();
+    const label = labelForStatus(rawLabel);
+    const key = label.toLocaleUpperCase();
     const current = counts.get(key);
     if (current) {
       current.count += 1;
     } else {
-      counts.set(key, { label: formatStatusLabel(rawLabel), count: 1 });
+      counts.set(key, { label, count: 1 });
     }
   }
 

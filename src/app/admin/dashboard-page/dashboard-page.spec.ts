@@ -158,6 +158,18 @@ describe('DashboardPageComponent', () => {
     expect(fixture.componentInstance.formatStatus(null)).toBe('Estado no informado');
   });
 
+  it('groups equivalent payment statuses under one Spanish label', () => {
+    const component = fixture.componentInstance;
+    component.payments.set([
+      approvedPayment,
+      { ...approvedPayment, idPayment: 'payment-paid', status: 'PAGADO' }
+    ]);
+
+    expect(component.paymentStatusCounts()).toEqual([
+      { label: 'Pagado', count: 2, percent: 100 }
+    ]);
+  });
+
   it('alerts only for active variants and applies the configurable local threshold', () => {
     const component = fixture.componentInstance;
 
