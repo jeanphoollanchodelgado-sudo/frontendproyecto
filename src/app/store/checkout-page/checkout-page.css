@@ -83,6 +83,7 @@
 .form-field {
   display: grid;
   gap: 0.35rem;
+  align-content: start;
   min-width: 0;
 }
 
@@ -91,8 +92,15 @@
   font-size: 0.74rem;
 }
 
-.form-field input {
+.form-field input,
+.form-field select {
   width: 100%;
+  height: 2.75rem;
+  box-sizing: border-box;
+}
+
+.form-field .field-invalid {
+  border-color: #b23c31;
 }
 
 .form-field small,

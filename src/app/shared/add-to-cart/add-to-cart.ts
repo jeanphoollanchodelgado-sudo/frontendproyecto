@@ -97,7 +97,7 @@ export class AddToCartComponent {
     }
     if (quantity > available) {
       return available === 0
-        ? 'Ya tienes todo el stock disponible de esta variante en tu carrito.'
+        ? null
         : `Puedes agregar hasta ${available} unidad(es) más de esta variante.`;
     }
     return null;

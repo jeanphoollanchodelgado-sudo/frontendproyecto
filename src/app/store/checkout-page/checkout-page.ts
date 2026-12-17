@@ -52,7 +52,7 @@ export class CheckoutPageComponent implements OnInit {
       nonNullable: true,
       validators: [Validators.required, Validators.maxLength(30)]
     }),
-    deliveryType: new FormControl('', {
+    deliveryType: new FormControl('Entrega a domicilio', {
       nonNullable: true,
       validators: [Validators.required, Validators.maxLength(50)]
     }),
@@ -84,6 +84,7 @@ export class CheckoutPageComponent implements OnInit {
         phone: summary.phone ?? '',
         deliveryAddress: summary.address ?? ''
       });
+      this.updateDocumentNumberValidators();
     } catch (error: unknown) {
       this.errorMessage.set(getApiErrorMessage(error, 'No se pudo preparar el checkout.'));
     } finally {
@@ -94,6 +95,28 @@ export class CheckoutPageComponent implements OnInit {
   documentPairInvalid(): boolean {
     const values = this.form.getRawValue();
     return Boolean(values.documentType.trim()) !== Boolean(values.documentNumber.trim());
+  }
+
+  updateDocumentNumberValidators(): void {
+    const type = this.form.controls.documentType.value;
+    const numberControl = this.form.controls.documentNumber;
+    const validators = [Validators.maxLength(20)];
+    if (type === 'DNI') {
+      validators.push(Validators.required, Validators.pattern(/^\s*\d{8}\s*$/));
+    } else if (type === 'RUC') {
+      validators.push(Validators.required, Validators.pattern(/^\s*\d{11}\s*$/));
+    }
+    numberControl.setValidators(validators);
+    numberControl.updateValueAndValidity({ emitEvent: false });
+  }
+
+  documentNumberError(): string {
+    if (this.form.controls.documentNumber.hasError('required')) {
+      return 'Ingresa el número de documento.';
+    }
+    return this.form.controls.documentType.value === 'DNI'
+      ? 'El DNI debe tener exactamente 8 dígitos.'
+      : 'El RUC debe tener exactamente 11 dígitos.';
   }
 
   async submit(): Promise<void> {

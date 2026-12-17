@@ -38,34 +38,84 @@
               <div class="form-grid">
                 <div class="form-field">
                   <label for="checkout-first-name">Nombres</label>
-                  <input id="checkout-first-name" pInputText formControlName="firstName" autocomplete="given-name" />
-                  @if (submitted() && form.controls.firstName.invalid) {
-                    <small>Ingresa tus nombres (máximo 100 caracteres).</small>
+                  <input
+                    id="checkout-first-name"
+                    pInputText
+                    formControlName="firstName"
+                    autocomplete="given-name"
+                    [class.field-invalid]="(submitted() || form.controls.firstName.touched) && form.controls.firstName.invalid"
+                  />
+                  @if ((submitted() || form.controls.firstName.touched) && form.controls.firstName.hasError('required')) {
+                    <small>Ingresa tus nombres.</small>
+                  } @else if ((submitted() || form.controls.firstName.touched) && form.controls.firstName.hasError('maxlength')) {
+                    <small>Los nombres no pueden superar los 100 caracteres.</small>
                   }
                 </div>
                 <div class="form-field">
                   <label for="checkout-surname">Apellidos</label>
-                  <input id="checkout-surname" pInputText formControlName="surName" autocomplete="family-name" />
-                  @if (submitted() && form.controls.surName.invalid) {
-                    <small>Ingresa tus apellidos (máximo 100 caracteres).</small>
+                  <input
+                    id="checkout-surname"
+                    pInputText
+                    formControlName="surName"
+                    autocomplete="family-name"
+                    [class.field-invalid]="(submitted() || form.controls.surName.touched) && form.controls.surName.invalid"
+                  />
+                  @if ((submitted() || form.controls.surName.touched) && form.controls.surName.hasError('required')) {
+                    <small>Ingresa tus apellidos.</small>
+                  } @else if ((submitted() || form.controls.surName.touched) && form.controls.surName.hasError('maxlength')) {
+                    <small>Los apellidos no pueden superar los 100 caracteres.</small>
                   }
                 </div>
                 <div class="form-field">
                   <label for="checkout-document-type">Tipo de documento (opcional)</label>
-                  <input id="checkout-document-type" pInputText formControlName="documentType" autocomplete="off" />
+                  <select
+                    pInputText
+                    id="checkout-document-type"
+                    formControlName="documentType"
+                    (change)="updateDocumentNumberValidators()"
+                    [class.field-invalid]="(submitted() || form.controls.documentType.touched || form.controls.documentNumber.touched) && documentPairInvalid() && !form.controls.documentType.value"
+                  >
+                    <option value="">Selecciona un tipo</option>
+                    <option value="DNI">DNI</option>
+                    <option value="RUC">RUC</option>
+                  </select>
+                  @if ((submitted() || form.controls.documentType.touched || form.controls.documentNumber.touched) && documentPairInvalid() && !form.controls.documentType.value) {
+                    <small>Selecciona el tipo de documento o deja ambos campos vacíos.</small>
+                  }
                 </div>
                 <div class="form-field">
-                  <label for="checkout-document-number">Número de documento (opcional)</label>
-                  <input id="checkout-document-number" pInputText formControlName="documentNumber" autocomplete="off" />
+                  <label for="checkout-document-number">
+                    Número de documento {{ form.controls.documentType.value ? '(obligatorio)' : '(opcional)' }}
+                  </label>
+                  <input
+                    id="checkout-document-number"
+                    pInputText
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="11"
+                    placeholder="Escribe el número de tu documento"
+                    formControlName="documentNumber"
+                    autocomplete="off"
+                    [class.field-invalid]="(submitted() || form.controls.documentNumber.touched) && form.controls.documentNumber.invalid"
+                  />
+                  @if ((submitted() || form.controls.documentNumber.touched) && form.controls.documentNumber.invalid) {
+                    <small>{{ documentNumberError() }}</small>
+                  }
                 </div>
-                @if (submitted() && documentPairInvalid()) {
-                  <small class="form-wide">Completa ambos campos del documento o deja ambos vacíos.</small>
-                }
                 <div class="form-field form-wide">
                   <label for="checkout-phone">Teléfono</label>
-                  <input id="checkout-phone" pInputText type="tel" formControlName="phone" autocomplete="tel" />
-                  @if (submitted() && form.controls.phone.invalid) {
-                    <small>Ingresa un teléfono (máximo 30 caracteres).</small>
+                  <input
+                    id="checkout-phone"
+                    pInputText
+                    type="tel"
+                    formControlName="phone"
+                    autocomplete="tel"
+                    [class.field-invalid]="(submitted() || form.controls.phone.touched) && form.controls.phone.invalid"
+                  />
+                  @if ((submitted() || form.controls.phone.touched) && form.controls.phone.hasError('required')) {
+                    <small>Ingresa un teléfono.</small>
+                  } @else if ((submitted() || form.controls.phone.touched) && form.controls.phone.hasError('maxlength')) {
+                    <small>El teléfono no puede superar los 30 caracteres.</small>
                   }
                 </div>
               </div>
@@ -77,28 +127,40 @@
               <div class="form-grid">
                 <div class="form-field form-wide">
                   <label for="checkout-delivery-type">Tipo de entrega</label>
-                  <input id="checkout-delivery-type" pInputText formControlName="deliveryType" autocomplete="off" />
-                  @if (submitted() && form.controls.deliveryType.invalid) {
-                    <small>Indica el tipo de entrega (máximo 50 caracteres).</small>
-                  }
+                  <select
+                    pInputText
+                    id="checkout-delivery-type"
+                    formControlName="deliveryType"
+                    [class.field-invalid]="(submitted() || form.controls.deliveryType.touched) && form.controls.deliveryType.invalid"
+                  >
+                    <option value="Entrega a domicilio">Entrega a domicilio</option>
+                  </select>
                 </div>
                 <div class="form-field form-wide">
                   <label for="checkout-address">Dirección</label>
-                  <input id="checkout-address" pInputText formControlName="deliveryAddress" autocomplete="street-address" />
-                  @if (submitted() && form.controls.deliveryAddress.invalid) {
-                    <small>Ingresa una dirección (máximo 255 caracteres).</small>
+                  <input
+                    id="checkout-address"
+                    pInputText
+                    formControlName="deliveryAddress"
+                    autocomplete="street-address"
+                    [class.field-invalid]="(submitted() || form.controls.deliveryAddress.touched) && form.controls.deliveryAddress.invalid"
+                  />
+                  @if ((submitted() || form.controls.deliveryAddress.touched) && form.controls.deliveryAddress.hasError('required')) {
+                    <small>Ingresa la dirección de entrega.</small>
+                  } @else if ((submitted() || form.controls.deliveryAddress.touched) && form.controls.deliveryAddress.hasError('maxlength')) {
+                    <small>La dirección no puede superar los 255 caracteres.</small>
                   }
                 </div>
                 <div class="form-field form-wide">
                   <label for="checkout-reference">Referencia de entrega (opcional)</label>
                   <input id="checkout-reference" pInputText formControlName="deliveryReference" autocomplete="off" />
-                  <small>Se guardará junto al pedido como nota de entrega.</small>
+                  <small>Por ejemplo: color de la puerta, piso o un punto cercano.</small>
                 </div>
               </div>
             </section>
 
             <p class="checkout-disclaimer">
-              Al confirmar, registraremos el pedido pendiente. No se realizará un cobro ni se descontará stock en este paso.
+              Tu pedido quedará pendiente de pago. Confirmarlo no genera ningún cobro.
             </p>
             <p-button
               type="submit"
@@ -124,7 +186,6 @@
             <div class="totals-row"><span>Base imponible</span><strong>{{ checkout.subtotal | penCurrency }}</strong></div>
             <div class="totals-row"><span>IGV (18%, incluido)</span><strong>{{ checkout.igv | penCurrency }}</strong></div>
             <div class="totals-row totals-grand"><span>Total</span><strong>{{ checkout.total | penCurrency }}</strong></div>
-            <p>Precios, stock e impuestos se vuelven a validar en el servidor al confirmar.</p>
           </aside>
         </div>
       }
