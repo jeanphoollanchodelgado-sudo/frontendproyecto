@@ -1,0 +1,100 @@
+<header class="store-header">
+  <div class="store-header-inner">
+    <a class="store-brand" routerLink="/" (click)="closeMenu()" aria-label="Zapaterilla, inicio">
+      <span class="store-brand-mark">
+        <img src="/7d1e4450-af5b-4116-82ea-eb9666cb6db1.png" alt="" aria-hidden="true" />
+      </span>
+      <span class="store-brand-copy"><strong>ZAPATERÍA</strong><small>YAN CHICO</small></span>
+    </a>
+
+    <button
+      class="store-menu-toggle"
+      type="button"
+      [attr.aria-expanded]="menuOpen()"
+      [attr.aria-label]="menuOpen() ? 'Cerrar navegación' : 'Abrir navegación'"
+      (click)="toggleMenu()"
+    >
+      <i [class]="menuOpen() ? 'pi pi-times' : 'pi pi-bars'"></i>
+    </button>
+
+    <nav class="store-navigation" [class.is-open]="menuOpen()" aria-label="Navegación principal">
+      <a routerLink="/" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">Inicio</a>
+      <a routerLink="/catalogo" routerLinkActive="is-active" (click)="closeMenu()">Catálogo</a>
+      <a routerLink="/marcas" routerLinkActive="is-active" (click)="closeMenu()">Marcas</a>
+      @if (!isAuthenticated()) {
+        <a routerLink="/login" routerLinkActive="is-active" (click)="closeMenu()">Iniciar sesión</a>
+      }
+      @if (isClient()) {
+        <a routerLink="/mis-pedidos" routerLinkActive="is-active" (click)="closeMenu()">Mis pedidos</a>
+      }
+      <div class="store-header-actions">
+        @if (isAuthenticated()) {
+          <div class="profile-menu-container">
+            <button
+              type="button"
+              class="profile-trigger"
+              [attr.aria-expanded]="profileMenuOpen()"
+              aria-haspopup="menu"
+              aria-label="Abrir menú de perfil"
+              (click)="toggleProfileMenu()"
+            >
+              <span class="profile-avatar" aria-hidden="true">{{ profileInitials() }}</span>
+              <span class="profile-name">{{ profileName() }}</span>
+              <i class="pi pi-chevron-down profile-chevron" aria-hidden="true"></i>
+            </button>
+            @if (profileMenuOpen()) {
+              <div class="profile-dropdown" role="menu" aria-label="Menú de perfil">
+                <a role="menuitem" routerLink="/mi-cuenta" (click)="closeProfileMenu(); closeMenu()">
+                  <i class="pi pi-user" aria-hidden="true"></i>
+                  <span>Mi perfil</span>
+                </a>
+                <button type="button" role="menuitem" (click)="logout()">
+                  <i class="pi pi-sign-out" aria-hidden="true"></i>
+                  <span>Cerrar sesión</span>
+                </button>
+              </div>
+            }
+          </div>
+        }
+        <button
+          type="button"
+          class="store-cart-link"
+          [attr.aria-label]="'Carrito, ' + cartItemCount() + ' artículos'"
+          (click)="openCart()"
+        >
+          <span class="cart-icon-wrap">
+            <i class="pi pi-shopping-bag" aria-hidden="true"></i>
+            @if (cartItemCount() > 0) {
+              <span class="cart-count">{{ cartItemCount() }}</span>
+            }
+          </span>
+          <span>Carrito</span>
+          <i class="pi pi-arrow-up-right cart-arrow" aria-hidden="true"></i>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+@if (cartDrawerOpen()) {
+  <div class="cart-drawer-backdrop" (click)="closeCartDrawer()" aria-hidden="true"></div>
+  <aside
+    class="cart-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cart-drawer-title"
+  >
+    <header class="cart-drawer-header">
+      <div>
+        <h2 id="cart-drawer-title">Tu carrito ({{ cartItemCount() }})</h2>
+        <p>Tus productos elegidos, en un solo lugar.</p>
+      </div>
+      <button type="button" class="cart-drawer-close" aria-label="Cerrar carrito" (click)="closeCartDrawer()">
+        <i class="pi pi-times" aria-hidden="true"></i>
+      </button>
+    </header>
+    <div class="cart-drawer-body">
+      <app-cart-page [drawerMode]="true" (closeDrawer)="closeCartDrawer()" />
+    </div>
+  </aside>
+}

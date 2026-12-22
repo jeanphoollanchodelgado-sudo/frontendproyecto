@@ -1,0 +1,237 @@
+.catalog-content {
+  padding-block: 2.4rem 4rem;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 380px));
+  justify-content: center;
+  max-width: 1180px;
+  margin-inline: auto;
+  gap: 1.2rem;
+}
+
+.catalog-pagination {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.product-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e2e8e2;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 6px 20px rgb(34 35 37 / 3%);
+  transition: transform 170ms ease, border-color 170ms ease, box-shadow 170ms ease;
+}
+
+.product-card:hover {
+  border-color: #bfd1c2;
+  transform: translateY(-3px);
+  box-shadow: 0 14px 28px rgb(34 35 37 / 8%);
+}
+
+.product-image-link {
+  position: relative;
+  display: block;
+  height: 245px;
+  overflow: hidden;
+  background: #fff8f1;
+}
+
+.product-image-link img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 240ms ease;
+}
+
+.product-card:hover .product-image-link img {
+  transform: scale(1.035);
+}
+
+.image-open {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  display: grid;
+  width: 35px;
+  height: 35px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 70%);
+  border-radius: 50%;
+  color: #292c30;
+  background: rgb(255 255 255 / 90%);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.product-card:hover .image-open,
+.product-image-link:focus-visible .image-open {
+  opacity: 1;
+}
+
+.product-card-content {
+  padding: 1rem 1.05rem 1.1rem;
+}
+
+.product-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  min-height: 25px;
+  color: #626a74;
+  font-size: 0.7rem;
+}
+
+.product-card-content h3 {
+  margin: 0.7rem 0 0.4rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.product-card-content h3 a {
+  color: #292c30;
+  text-decoration: none;
+}
+
+.product-card-content h3 a:hover {
+  color: #b36a2b;
+}
+
+.product-description {
+  display: -webkit-box;
+  min-height: 2.9em;
+  margin: 0;
+  overflow: hidden;
+  color: #292c30;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.product-card-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.8rem;
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #e9ebef;
+}
+
+.product-price-label {
+  color: #626a74;
+  font-size: 0.7rem;
+}
+
+.product-card-footer strong {
+  color: #292c30;
+  font-size: 1rem;
+}
+
+.catalog-message {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  min-height: 280px;
+  align-content: center;
+  padding: 2rem;
+  border: 1px dashed #e9ebef;
+  border-radius: 12px;
+  color: #292c30;
+  background: #fff8f1;
+  text-align: center;
+}
+
+.catalog-message strong {
+  color: #292c30;
+  font-size: 0.92rem;
+}
+
+.catalog-message > span:not(.catalog-empty-icon) {
+  font-size: 0.8rem;
+}
+
+.catalog-empty-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 0.35rem;
+  place-items: center;
+  border-radius: 50%;
+  color: #b36a2b;
+  background: #fff8f1;
+  font-size: 1.1rem;
+}
+
+.catalog-error > i {
+  color: #b23c31;
+  font-size: 1.4rem;
+}
+
+.catalog-error p-button {
+  margin-top: 0.6rem;
+}
+
+@media (max-width: 900px) {
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .catalog-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .catalog-search {
+    width: 100%;
+  }
+
+  .product-grid {
+    gap: 0.75rem;
+  }
+
+  .product-image-link {
+    height: 185px;
+  }
+
+  .product-card-content {
+    padding: 0.8rem;
+  }
+
+  .product-description {
+    font-size: 0.73rem;
+  }
+
+  .product-card-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+}
+
+@media (max-width: 390px) {
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .product-image-link {
+    height: 235px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-card,
+  .product-image-link img,
+  .image-open {
+    transition: none;
+  }
+}

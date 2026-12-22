@@ -1,0 +1,221 @@
+<app-page-container>
+  <section class="inventory-management">
+    <div class="page-heading">
+      <div>
+        <span class="page-eyebrow">CONTROL DE EXISTENCIAS</span>
+        <h1>Inventario</h1>
+        <p>Consulta el stock real de cada variante y registra entradas, salidas o ajustes.</p>
+      </div>
+      <div class="heading-actions">
+        <a class="history-link" routerLink="/admin/movimientos-stock">
+          <i class="pi pi-history" aria-hidden="true"></i>
+          Historial de movimientos
+        </a>
+        <p-button
+          label="Registrar movimiento"
+          icon="pi pi-plus"
+          [disabled]="!canRegisterMovement()"
+          (onClick)="openMovementForm()"
+        />
+      </div>
+    </div>
+
+    @if (usersError(); as message) {
+      <div class="reference-warning" role="alert">
+        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        <span>{{ message }} El historial del inventario sigue disponible, pero no se pueden registrar movimientos.</span>
+        <p-button label="Reintentar usuarios" icon="pi pi-refresh" severity="secondary" [text]="true" (onClick)="loadUsers()" />
+      </div>
+    } @else if (!usersLoading() && users().length === 0) {
+      <div class="reference-warning" role="status">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <span>El backend requiere un usuario para registrar movimientos y no hay usuarios disponibles.</span>
+      </div>
+    }
+
+    <div class="inventory-table-panel">
+      <div class="table-toolbar">
+        <div>
+          <h2>Stock por variante</h2>
+          @if (!inventoryLoading() && !inventoryError()) {
+            <span>{{ variants().length }} variantes</span>
+          }
+        </div>
+        <label class="table-search">
+          <i class="pi pi-search" aria-hidden="true"></i>
+          <input
+            pInputText
+            type="search"
+            placeholder="Buscar producto, talla, color o código..."
+            aria-label="Buscar inventario"
+            [value]="searchTerm()"
+            (input)="updateSearch($event)"
+          />
+        </label>
+      </div>
+
+      @if (inventoryLoading()) {
+        <app-loading-indicator label="Cargando inventario..." />
+      } @else if (inventoryError(); as message) {
+        <div class="table-state table-error" role="alert">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+          <strong>No fue posible cargar el inventario.</strong>
+          <span>{{ message }}</span>
+          <p-button label="Reintentar" icon="pi pi-refresh" severity="secondary" (onClick)="loadInventory()" />
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <p-table
+            [value]="filteredVariants()"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[10, 25, 50]"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="{first}–{last} de {totalRecords}"
+            [tableStyle]="{ 'min-width': '70rem' }"
+          >
+            <ng-template #header>
+              <tr>
+                <th scope="col">Producto</th>
+                <th scope="col">Talla</th>
+                <th scope="col">Color</th>
+                <th scope="col">Código de barras</th>
+                <th scope="col">Stock actual</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="actions-heading">Acción</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-variant>
+              <tr>
+                <td>
+                  <div class="record-cell">
+                    <strong>{{ variant.productName }}</strong>
+                    <small>{{ variant.idProduct }}</small>
+                  </div>
+                </td>
+                <td>{{ variant.size ?? '—' }}</td>
+                <td>{{ variant.color || '—' }}</td>
+                <td>{{ variant.barcode || '—' }}</td>
+                <td class="stock-value">{{ variant.stock ?? '—' }}</td>
+                <td><p-tag [value]="statusLabel(variant.status)" [severity]="isActive(variant.status) ? 'success' : 'secondary'" /></td>
+                <td>
+                  <button
+                    class="row-action"
+                    type="button"
+                    [disabled]="!canRegisterMovement()"
+                    [attr.aria-label]="'Registrar movimiento para ' + variant.productName"
+                    title="Registrar movimiento"
+                    (click)="openMovementForm(variant)"
+                  ><i class="pi pi-plus-circle" aria-hidden="true"></i></button>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr>
+                <td colspan="7" class="empty-row">
+                  @if (variants().length === 0) {
+                    No hay variantes registradas para mostrar en inventario.
+                  } @else {
+                    No hay variantes que coincidan con la búsqueda.
+                  }
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      }
+    </div>
+  </section>
+</app-page-container>
+
+<p-dialog
+  [visible]="movementFormVisible()"
+  (visibleChange)="movementFormVisible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(620px, calc(100vw - 2rem))' }"
+  [breakpoints]="{ '640px': '100vw' }"
+  header="Registrar movimiento de stock"
+  [closable]="!saving()"
+  (onHide)="closeMovementForm()"
+>
+  <form class="movement-form" [formGroup]="movementForm" (ngSubmit)="saveMovement()" novalidate>
+    <label class="form-field">
+      <span>Variante <b>*</b></span>
+      <p-select
+        formControlName="idProductVariant"
+        [options]="variantOptions()"
+        optionLabel="label"
+        optionValue="idProductVariant"
+        placeholder="Selecciona una variante"
+        [filter]="true"
+        filterBy="label"
+      />
+      @if (movementForm.controls.idProductVariant.touched && movementForm.controls.idProductVariant.invalid) {
+        <small class="field-error">Selecciona una variante.</small>
+      }
+    </label>
+
+    <div class="form-grid">
+      <label class="form-field">
+        <span>Usuario que registra <b>*</b></span>
+        <p-select
+          formControlName="idUser"
+          [options]="userOptions()"
+          optionLabel="label"
+          optionValue="idUser"
+          placeholder="Selecciona un usuario"
+          [filter]="true"
+          filterBy="label"
+        />
+        @if (movementForm.controls.idUser.touched && movementForm.controls.idUser.invalid) {
+          <small class="field-error">Selecciona un usuario existente.</small>
+        }
+      </label>
+      <label class="form-field">
+        <span>Tipo de movimiento <b>*</b></span>
+        <p-select
+          formControlName="movementType"
+          [options]="movementTypes"
+          optionLabel="label"
+          optionValue="value"
+        />
+      </label>
+    </div>
+
+    <label class="form-field">
+      <span>{{ quantityLabel }} <b>*</b></span>
+      <input pInputText type="number" min="1" step="1" formControlName="quantity" />
+      @if (movementForm.controls.quantity.touched && movementForm.controls.quantity.invalid) {
+        <small class="field-error">Ingresa un número entero mayor que cero.</small>
+      }
+    </label>
+
+    <label class="form-field">
+      <span>Descripción <small>(opcional, máximo 200 caracteres)</small></span>
+      <textarea pTextarea formControlName="description" rows="3" maxlength="200" [autoResize]="true"></textarea>
+      @if (movementForm.controls.description.touched && movementForm.controls.description.invalid) {
+        <small class="field-error">La descripción no puede superar 200 caracteres.</small>
+      }
+    </label>
+
+    @if (movementForm.controls.movementType.value === 'ADJUSTMENT') {
+      <p class="form-note">En un ajuste, la cantidad representa el nuevo stock total, no una diferencia.</p>
+    } @else if (movementForm.controls.movementType.value === 'EXIT') {
+      <p class="form-note">El backend rechazará la salida si supera el stock disponible.</p>
+    } @else {
+      <p class="form-note">Las salidas por venta se generan automáticamente al confirmar un pago; no se registran aquí.</p>
+    }
+
+    <div class="form-actions">
+      <p-button label="Cancelar" severity="secondary" [outlined]="true" [disabled]="saving()" (onClick)="closeMovementForm()" />
+      <p-button
+        [label]="saving() ? 'Registrando...' : 'Registrar movimiento'"
+        [icon]="saving() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+        type="submit"
+        [disabled]="saving()"
+      />
+    </div>
+  </form>
+</p-dialog>

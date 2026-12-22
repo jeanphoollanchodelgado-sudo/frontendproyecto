@@ -1,0 +1,86 @@
+<app-page-container>
+  <section class="product-detail-page">
+    <a class="detail-back-link" [routerLink]="backUrl"><i class="pi pi-arrow-left"></i> {{ backLabel }}</a>
+
+    @if (loading()) {
+      <app-loading-indicator label="Consultando producto..." />
+    } @else if (errorMessage(); as message) {
+      <div class="detail-state detail-error" role="alert">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        <h1>No se pudo consultar el producto.</h1>
+        <p>{{ message }}</p>
+        @if (message !== 'El recurso solicitado no existe.') {
+          <button type="button" class="detail-retry" (click)="retry()">Reintentar</button>
+        }
+      </div>
+    } @else if (product(); as item) {
+      <article class="product-detail">
+        <div class="detail-image">
+          <img
+            [src]="imageSource(item.imageUrl)"
+            [alt]="item.name"
+            referrerpolicy="no-referrer"
+            (error)="replaceBrokenImage($event)"
+          />
+        </div>
+        <div class="detail-copy">
+          <span class="detail-eyebrow">
+            {{ item.brandName || item.parentBrand?.name || 'CALZADO' }}
+            @if (item.categoryName || item.parentCategory?.name) {
+              <span aria-hidden="true"> · </span>
+              {{ item.categoryName || item.parentCategory?.name }}
+            }
+          </span>
+          <div class="detail-status">
+            <p-tag [value]="statusLabel(item.status)" [severity]="statusSeverity(item.status)" />
+          </div>
+          <h1>{{ item.name }}</h1>
+          <p class="detail-description">{{ item.description || 'Sin descripción disponible.' }}</p>
+
+          <div class="detail-price">
+            <span>Precio de venta</span>
+            <strong>
+              @if (item.salePrice !== null) {
+                {{ item.salePrice | penCurrency }}
+              } @else {
+                No informado
+              }
+            </strong>
+          </div>
+
+          <dl class="detail-attributes">
+            <div>
+              <dt>Marca</dt>
+              <dd>{{ item.brandName || item.parentBrand?.name || 'No disponible' }}</dd>
+            </div>
+            <div>
+              <dt>Categoría</dt>
+              <dd>{{ item.categoryName || item.parentCategory?.name || 'No disponible' }}</dd>
+            </div>
+            <div>
+              <dt>Disponibilidad</dt>
+              <dd>{{ statusLabel(item.status) }}</dd>
+            </div>
+          </dl>
+
+          @if (backUrl === '/catalogo') {
+            <app-add-to-cart
+              [product]="item"
+              [variants]="variants()"
+              [variantsLoading]="variantsLoading()"
+              [variantsError]="variantsError()"
+            />
+            @if (variantsError()) {
+              <button type="button" class="detail-retry" (click)="retryVariants()">Reintentar carga de variantes</button>
+            }
+          } @else {
+            <p class="detail-variant-note">
+              <i class="pi pi-info-circle" aria-hidden="true"></i>
+              La compra está disponible únicamente desde la tienda pública.
+            </p>
+          }
+        </div>
+      </article>
+    }
+  </section>
+</app-page-container>

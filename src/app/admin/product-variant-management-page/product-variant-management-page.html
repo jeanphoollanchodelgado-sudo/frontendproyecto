@@ -1,0 +1,256 @@
+<app-page-container>
+  <section class="variant-management">
+    <div class="page-heading">
+      <div>
+        <span class="page-eyebrow">CATÁLOGO DE LA TIENDA</span>
+        <h1>Variantes</h1>
+        <p>Administra tallas, colores y códigos de barras asociados a productos.</p>
+      </div>
+      <p-button
+        label="Registrar variante"
+        icon="pi pi-plus"
+        [disabled]="!canManageVariants()"
+        (onClick)="openCreateForm()"
+      />
+    </div>
+
+    @if (productsError(); as message) {
+      <div class="reference-warning" role="alert">
+        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+        <span>{{ message }} Para registrar o editar una variante se necesita seleccionar un producto real.</span>
+        <p-button label="Reintentar" icon="pi pi-refresh" severity="secondary" [text]="true" (onClick)="loadProducts()" />
+      </div>
+    } @else if (!productsLoading() && products().length === 0) {
+      <div class="reference-warning" role="status">
+        <i class="pi pi-info-circle" aria-hidden="true"></i>
+        <span>No hay productos disponibles para asociar variantes.</span>
+      </div>
+    }
+
+    <div class="variant-table-panel">
+      <div class="table-toolbar">
+        <div>
+          <h2>Listado de variantes</h2>
+          @if (!loading() && !errorMessage()) {
+            <span>{{ variants().length }} registros</span>
+          }
+        </div>
+        <label class="table-search">
+          <i class="pi pi-search" aria-hidden="true"></i>
+          <input
+            pInputText
+            type="search"
+            placeholder="Buscar producto, talla, color o código..."
+            aria-label="Buscar variantes"
+            [value]="searchTerm()"
+            (input)="updateSearch($event)"
+          />
+        </label>
+      </div>
+
+      @if (loading()) {
+        <app-loading-indicator label="Cargando variantes..." />
+      } @else if (errorMessage(); as message) {
+        <div class="table-state table-error" role="alert">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+          <strong>No fue posible cargar las variantes.</strong>
+          <span>{{ message }}</span>
+          <p-button label="Reintentar" icon="pi pi-refresh" severity="secondary" (onClick)="loadVariants()" />
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <p-table
+            [value]="filteredVariants()"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[10, 25, 50]"
+            paginatorDropdownAppendTo="body"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="{first}–{last} de {totalRecords}"
+            [tableStyle]="{ 'min-width': '70rem' }"
+          >
+            <ng-template #header>
+              <tr>
+                <th scope="col">Producto</th>
+                <th scope="col">Talla</th>
+                <th scope="col">Color</th>
+                <th scope="col">Código de barras</th>
+                <th scope="col">Stock</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="actions-heading">Acciones</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-variant>
+              <tr>
+                <td>
+                  <div class="record-cell">
+                    <span class="product-mark"><i class="pi pi-box" aria-hidden="true"></i></span>
+                    <span class="product-copy">
+                      <strong>{{ variant.productName }}</strong>
+                      <small>{{ variant.idProduct }}</small>
+                    </span>
+                  </div>
+                </td>
+                <td><p-tag [value]="variant.size?.toString() ?? '—'" severity="secondary" /></td>
+                <td>{{ variant.color || '—' }}</td>
+                <td><code>{{ variant.barcode || 'Sin código' }}</code></td>
+                <td><strong class="stock-value">{{ variant.stock ?? '—' }}</strong></td>
+                <td><p-tag [value]="statusLabel(variant.status)" [severity]="statusSeverity(variant.status)" /></td>
+                <td>
+                  <div class="row-actions">
+                    <button
+                      class="row-action"
+                      type="button"
+                      [attr.aria-label]="'Consultar variante de ' + variant.productName"
+                      title="Consultar"
+                      (click)="showDetails(variant)"
+                    ><i class="pi pi-eye" aria-hidden="true"></i></button>
+                    <button
+                      class="row-action"
+                      type="button"
+                      [disabled]="!canManageVariants()"
+                      [attr.aria-label]="'Editar variante de ' + variant.productName"
+                      title="Editar"
+                      (click)="openEditForm(variant)"
+                    ><i class="pi pi-pencil" aria-hidden="true"></i></button>
+                    @if (isInactive(variant.status)) {
+                      <button
+                        class="row-action"
+                        type="button"
+                        [disabled]="processingVariantId() === variant.idProductVariant"
+                        [attr.aria-label]="'Reactivar variante de ' + variant.productName"
+                        title="Reactivar"
+                        (click)="confirmReactivate(variant)"
+                      ><i class="pi pi-refresh" aria-hidden="true"></i></button>
+                    } @else {
+                      <button
+                        class="row-action row-action-danger"
+                        type="button"
+                        [disabled]="processingVariantId() === variant.idProductVariant"
+                        [attr.aria-label]="'Desactivar variante de ' + variant.productName"
+                        title="Desactivar"
+                        (click)="confirmDeactivate(variant)"
+                      ><i class="pi pi-ban" aria-hidden="true"></i></button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr>
+                <td colspan="7" class="empty-row">
+                  @if (variants().length === 0) {
+                    No hay variantes registradas.
+                  } @else {
+                    No hay variantes que coincidan con la búsqueda.
+                  }
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+        <p class="table-note"><i class="pi pi-info-circle" aria-hidden="true"></i> Las variantes nuevas comienzan con stock cero. El stock se modifica desde Inventario.</p>
+      }
+    </div>
+  </section>
+</app-page-container>
+
+<p-dialog
+  [visible]="formVisible()"
+  (visibleChange)="formVisible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(640px, calc(100vw - 2rem))' }"
+  [breakpoints]="{ '640px': '100vw' }"
+  [header]="editingVariant() ? 'Editar variante' : 'Registrar variante'"
+  [closable]="!saving()"
+  (onHide)="closeForm()"
+>
+  <form class="variant-form" [formGroup]="variantForm" (ngSubmit)="saveVariant()" novalidate>
+    <label class="form-field">
+      <span>Producto <b>*</b></span>
+      <p-select
+        formControlName="idProduct"
+        [options]="products()"
+        optionLabel="name"
+        optionValue="idProduct"
+        placeholder="Selecciona un producto"
+        [filter]="true"
+        filterBy="name"
+      />
+      @if (variantForm.controls.idProduct.touched && variantForm.controls.idProduct.invalid) {
+        <small class="field-error">Selecciona un producto.</small>
+      }
+    </label>
+
+    <div class="form-grid">
+      <label class="form-field">
+        <span>Talla <b>*</b></span>
+        <input pInputText type="number" min="1" step="1" formControlName="size" />
+        @if (variantForm.controls.size.touched && variantForm.controls.size.invalid) {
+          <small class="field-error">Ingresa una talla entera mayor que cero.</small>
+        }
+      </label>
+      <label class="form-field">
+        <span>Color <b>*</b></span>
+        <input pInputText formControlName="color" maxlength="50" autocomplete="off" />
+        @if (variantForm.controls.color.touched && variantForm.controls.color.invalid) {
+          <small class="field-error">El color es obligatorio y no puede superar 50 caracteres.</small>
+        }
+      </label>
+    </div>
+
+    <label class="form-field">
+      <span>Código de barras <small>(opcional)</small></span>
+      <input pInputText formControlName="barcode" maxlength="50" autocomplete="off" />
+      @if (variantForm.controls.barcode.touched && variantForm.controls.barcode.invalid) {
+        <small class="field-error">El código no puede superar 50 caracteres.</small>
+      }
+    </label>
+
+    @if (editingVariant()) {
+      <div class="form-note">
+        El stock actual no se modifica al editar una variante. Para ajustarlo, utiliza la sección Inventario.
+      </div>
+    } @else {
+      <div class="form-note">La variante se crea con stock cero y estado Activo, según las reglas del backend.</div>
+    }
+    <div class="form-actions">
+      <p-button label="Cancelar" severity="secondary" [outlined]="true" [disabled]="saving()" (onClick)="closeForm()" />
+      <p-button
+        [label]="saving() ? 'Guardando...' : (editingVariant() ? 'Guardar cambios' : 'Registrar variante')"
+        [icon]="saving() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+        type="submit"
+        [disabled]="saving()"
+      />
+    </div>
+  </form>
+</p-dialog>
+
+<p-dialog
+  [visible]="detailsVisible()"
+  (visibleChange)="detailsVisible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(520px, calc(100vw - 2rem))' }"
+  [breakpoints]="{ '640px': '100vw' }"
+  header="Detalle de variante"
+>
+  @if (detailsLoading()) {
+    <app-loading-indicator label="Consultando variante..." />
+  } @else if (detailsError(); as message) {
+    <div class="table-state table-error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      <strong>No fue posible consultar la variante.</strong>
+      <span>{{ message }}</span>
+    </div>
+  } @else if (detailsVariant(); as variant) {
+    <app-variant-detail-panel
+      [variant]="variant"
+      [statusText]="statusLabel(variant.status)"
+      [statusSeverity]="statusSeverity(variant.status)"
+    />
+  }
+</p-dialog>

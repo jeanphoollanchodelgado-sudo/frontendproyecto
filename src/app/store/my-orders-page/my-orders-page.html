@@ -1,0 +1,59 @@
+<app-page-container>
+  <section class="my-orders-page">
+    <header class="orders-heading">
+      <div>
+        <span class="orders-eyebrow">TU CUENTA</span>
+        <h1>Mis pedidos</h1>
+        <p>Consulta el estado y los importes de tus compras.</p>
+      </div>
+      <a routerLink="/catalogo">Volver al catálogo</a>
+    </header>
+
+    @if (loading()) {
+      <app-loading-indicator label="Consultando tus pedidos..." />
+    } @else if (errorMessage(); as message) {
+      <div class="orders-state" role="alert">
+        <strong>No fue posible cargar tus pedidos.</strong>
+        <span>{{ message }}</span>
+        <p-button label="Reintentar" icon="pi pi-refresh" severity="secondary" (onClick)="loadOrders()" />
+      </div>
+    } @else if (orders().length === 0) {
+      <div class="orders-state">
+        <strong>Aún no tienes pedidos.</strong>
+        <span>Cuando confirmes un pedido, aparecerá aquí.</span>
+        <p-button label="Explorar catálogo" icon="pi pi-arrow-right" iconPos="right" routerLink="/catalogo" />
+      </div>
+    } @else {
+      <div class="orders-list">
+        @for (order of orders(); track order.idOrder) {
+          <article class="order-card">
+            <div class="order-card-heading">
+              <div>
+                <span class="order-card-label"><i class="pi pi-receipt" aria-hidden="true"></i> Pedido</span>
+                <strong class="order-code">{{ order.orderCode }}</strong>
+              </div>
+              <span [class]="'order-status ' + statusClass(order.status)">{{ statusLabel(order.status) }}</span>
+            </div>
+            <div class="order-card-facts">
+              <div>
+                <span><i class="pi pi-calendar" aria-hidden="true"></i> Fecha</span>
+                <strong>{{ order.orderDate ? (order.orderDate | date:'mediumDate') : '—' }}</strong>
+              </div>
+              <div>
+                <span><i class="pi pi-shopping-bag" aria-hidden="true"></i> Artículos</span>
+                <strong>{{ itemCount(order) }}</strong>
+              </div>
+              <div>
+                <span><i class="pi pi-wallet" aria-hidden="true"></i> Total</span>
+                <strong>{{ order.total | penCurrency }}</strong>
+              </div>
+            </div>
+            <a class="order-detail-link" [routerLink]="['/mis-pedidos', order.idOrder]">
+              Ver detalle <i class="pi pi-arrow-right" aria-hidden="true"></i>
+            </a>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</app-page-container>

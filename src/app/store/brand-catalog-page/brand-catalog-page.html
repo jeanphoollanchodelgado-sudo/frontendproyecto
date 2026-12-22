@@ -1,0 +1,47 @@
+<app-page-container>
+  <section class="brand-page">
+    <header class="brand-heading">
+      
+      <h1>Encuentra tus marcas favoritas</h1>
+      <p class="brand-intro">Explora las marcas que forman parte de nuestra colección.</p>
+    </header>
+
+    @if (loading()) {
+      <p class="brand-state" role="status">Cargando marcas…</p>
+    } @else if (errorMessage()) {
+      <div class="brand-state brand-error" role="alert">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        <p>{{ errorMessage() }}</p>
+        <button type="button" (click)="loadBrands()">Reintentar</button>
+      </div>
+    } @else if (brands().length === 0) {
+      <p class="brand-state">No hay marcas registradas.</p>
+    } @else {
+      <ul class="brand-list">
+        @for (brand of brands(); track brand.idBrand) {
+          <li>
+            <article class="brand-card">
+              <div class="brand-logo" [attr.aria-label]="'Logo de ' + brand.name">
+                <span aria-hidden="true">{{ brandInitials(brand.name) }}</span>
+                @if (brand.logoUrl) {
+                  <img
+                    [src]="brand.logoUrl"
+                    [alt]="'Logo de ' + brand.name"
+                    loading="lazy"
+                    referrerpolicy="no-referrer"
+                    (error)="hideBrokenLogo($event)"
+                  />
+                }
+              </div>
+              <div class="brand-copy">
+                <h2>{{ brand.name }}</h2>
+                <p>{{ brand.description || 'Descubre los estilos disponibles de esta marca.' }}</p>
+              </div>
+              <span class="brand-card-mark" aria-hidden="true"><i class="pi pi-arrow-up-right"></i></span>
+            </article>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</app-page-container>

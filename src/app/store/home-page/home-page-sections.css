@@ -1,0 +1,236 @@
+
+ .store-benefits {
+  border-bottom: 1px solid #e8ece9;
+  background: #fff;
+}
+
+.benefits-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-height: 88px;
+}
+
+.benefits-grid article {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1.1rem 1.5rem;
+  border-right: 1px solid #e8ece9;
+}
+
+.benefits-grid article:last-child {
+  border-right: 0;
+}
+
+.benefits-grid article > i {
+  display: grid;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+  border-radius: 50%;
+  color: #174b59;
+  background: #edf3f1;
+  font-size: 1.1rem;
+}
+
+.benefits-grid article div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.benefits-grid strong {
+  color: #1d2930;
+  font-size: 0.82rem;
+}
+
+.benefits-grid span {
+  color: #69767a;
+  font-size: 0.72rem;
+}
+
+.home-catalog {
+  padding: clamp(2.5rem, 5vw, 4.5rem) 0;
+  background: #f7f8f6;
+}
+
+.catalog-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.catalog-heading h2 {
+  margin: 0.55rem 0 0;
+  color: #1d2930;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  letter-spacing: -0.04em;
+}
+
+.catalog-search {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: min(100%, 360px);
+  min-height: 48px;
+  padding: 0 0.8rem;
+  border: 1px solid #dfe5e1;
+  border-radius: 8px;
+  color: #69767a;
+  background: #fff;
+}
+
+.catalog-search input {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  outline: 0;
+  color: #1d2930;
+  background: transparent;
+  font-size: 0.82rem;
+}
+
+.category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1.35rem;
+}
+
+.category-filters button {
+  min-height: 38px;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #dfe5e1;
+  border-radius: 999px;
+  color: #4e5c60;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.76rem;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.category-filters button:hover,
+.category-filters button.is-selected {
+  border-color: #174b59;
+  color: #fff;
+  background: #174b59;
+}
+
+.home-product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.home-product-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e2e6e3;
+  border-radius: 10px;
+  background: #fff;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.home-product-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgb(35 52 57 / 8%);
+}
+
+.home-product-image {
+  display: block;
+  height: 230px;
+  overflow: hidden;
+  background: #eef1ed;
+}
+
+.home-product-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.home-product-copy {
+  display: grid;
+  gap: 0.45rem;
+  padding: 1rem;
+}
+
+.home-product-brand {
+  color: #174b59;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.home-product-copy h3 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.home-product-copy h3 a {
+  color: #1d2930;
+  text-decoration: none;
+}
+
+.home-product-copy p {
+  display: -webkit-box;
+  min-height: 2.8em;
+  margin: 0;
+  overflow: hidden;
+  color: #69767a;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.home-product-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #edf0ed;
+}
+
+.home-product-footer strong {
+  color: #1d2930;
+  font-size: 0.88rem;
+}
+
+.home-product-footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: #174b59;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.catalog-message {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  min-height: 220px;
+  align-content: center;
+  border: 1px dashed #dfe5e1;
+  border-radius: 10px;
+  color: #69767a;
+  background: #fff;
+  text-align: center;
+}
+
+.catalog-error button {
+  min-height: 38px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #dfe5e1;
+  border-radius: 6px;
+  color: #1d2930;
+  background: #fff;
+  cursor: pointer;
+}

@@ -1,0 +1,124 @@
+<section class="catalog-hero">
+  <img
+    class="catalog-hero-background"
+    src="/54325601-5c2f-4ddf-8add-6152d0608cca.webp"
+    alt=""
+    aria-hidden="true"
+  />
+  <app-page-container>
+    <div class="catalog-hero-copy">
+      <span class="section-kicker">COLECCIÓN PASO</span>
+      <h1>Encuentra tu próximo par.</h1>
+      <p>Explora los productos disponibles en nuestra tienda.</p>
+    </div>
+  </app-page-container>
+</section>
+
+<app-page-container>
+  <section class="catalog-content">
+    <div class="catalog-toolbar">
+      <div>
+        <h2>Catálogo</h2>
+        @if (!loading() && !errorMessage()) {
+          <span class="catalog-count">{{ totalElements() }} productos</span>
+        }
+      </div>
+      <label class="catalog-search">
+        <i class="pi pi-search" aria-hidden="true"></i>
+        <input
+          pInputText
+          type="search"
+          placeholder="Buscar por nombre..."
+          aria-label="Buscar productos por nombre"
+          [value]="searchTerm()"
+          (input)="updateSearch($event)"
+        />
+      </label>
+    </div>
+
+    @if (loading()) {
+      <app-loading-indicator label="Cargando productos..." />
+    } @else if (errorMessage(); as message) {
+      <div class="catalog-message catalog-error" role="alert">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        <strong>No fue posible mostrar el catálogo.</strong>
+        <span>{{ message }}</span>
+        <p-button label="Reintentar" icon="pi pi-refresh" severity="secondary" (onClick)="loadProducts()" />
+      </div>
+    } @else if (products().length === 0 && searchTerm().trim()) {
+      <div class="catalog-message">
+        <span class="catalog-empty-icon"><i class="pi pi-search"></i></span>
+        <strong>No encontramos productos con ese nombre.</strong>
+        <span>Prueba con otra búsqueda.</span>
+      </div>
+    } @else if (products().length === 0) {
+      <div class="catalog-message">
+        <span class="catalog-empty-icon"><i class="pi pi-inbox"></i></span>
+        <strong>Aún no hay productos publicados.</strong>
+        <span>Vuelve pronto para descubrir nuestros productos.</span>
+      </div>
+    } @else {
+      <div class="product-grid">
+        @for (product of products(); track product.idProduct) {
+          <article class="product-card">
+            <a class="product-image-link" [routerLink]="['/productos', product.idProduct]" [attr.aria-label]="'Ver ' + product.name">
+              <img
+                [src]="imageSource(product.imageUrl)"
+                [alt]="product.name"
+                loading="lazy"
+                referrerpolicy="no-referrer"
+                (error)="replaceBrokenImage($event)"
+              />
+              <span class="image-open"><i class="pi pi-arrow-up-right"></i></span>
+            </a>
+            <div class="product-card-content">
+              <div class="product-card-meta">
+                <p-tag [value]="statusLabel(product.status)" [severity]="statusSeverity(product.status)" />
+                @if (product.brandName || product.parentBrand?.name) {
+                  <span>{{ product.brandName || product.parentBrand?.name }}</span>
+                }
+              </div>
+              <h3><a [routerLink]="['/productos', product.idProduct]">{{ product.name }}</a></h3>
+              <p class="product-description">{{ product.description || 'Sin descripción disponible.' }}</p>
+              <div class="product-card-footer">
+                <span class="product-price-label">Precio de venta</span>
+                <strong>
+                  @if (product.salePrice !== null) {
+                    {{ product.salePrice | penCurrency }}
+                  } @else {
+                    No informado
+                  }
+                </strong>
+              </div>
+              <a class="product-details-button" [routerLink]="['/productos', product.idProduct]">
+                <span>Elegir</span>
+                <i class="pi pi-arrow-right" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+        }
+      </div>
+      @if (totalPages() > 1) {
+        <nav class="catalog-pagination" aria-label="Paginación del catálogo">
+          <p-button
+            label="Anterior"
+            icon="pi pi-angle-left"
+            severity="secondary"
+            [disabled]="loading() || page() === 0"
+            (onClick)="changePage(page() - 1)"
+          />
+          <span>Página {{ page() + 1 }} de {{ totalPages() }}</span>
+          <p-button
+            label="Siguiente"
+            icon="pi pi-angle-right"
+            iconPos="right"
+            severity="secondary"
+            [disabled]="loading() || page() + 1 >= totalPages()"
+            (onClick)="changePage(page() + 1)"
+          />
+        </nav>
+      }
+    }
+
+  </section>
+</app-page-container>

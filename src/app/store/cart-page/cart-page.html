@@ -1,0 +1,113 @@
+<app-page-container>
+  <section class="cart-page" [class.cart-page-drawer]="drawerMode()">
+    <header class="cart-heading">
+      <div>
+        <span class="cart-eyebrow">TU SELECCIÓN</span>
+        <h1>Carrito</h1>
+        <p>Revisa las variantes que elegiste.</p>
+      </div>
+      <a routerLink="/catalogo" (click)="closeDrawer.emit()">Seguir explorando</a>
+    </header>
+
+    @if (loading()) {
+      <app-loading-indicator label="Consultando tu carrito..." />
+    } @else if (errorMessage(); as message) {
+      <div class="cart-state cart-error" role="alert">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        <strong>No fue posible mostrar el carrito.</strong>
+        <span>{{ message }}</span>
+        <p-button label="Reintentar" icon="pi pi-refresh" severity="secondary" (onClick)="retry()" />
+      </div>
+    } @else if (lines().length === 0) {
+      <div class="cart-state cart-empty">
+        <span class="empty-icon"><i class="pi pi-shopping-bag" aria-hidden="true"></i></span>
+        <strong>Tu carrito está vacío.</strong>
+        <span>Agrega productos del catálogo con una variante activa.</span>
+        <p-button label="Ver catálogo" icon="pi pi-arrow-right" iconPos="right" routerLink="/catalogo" (onClick)="closeDrawer.emit()" />
+      </div>
+    } @else {
+      <div class="cart-layout">
+        <section class="cart-items" aria-label="Artículos del carrito">
+          @for (line of lines(); track line.idCartDetail) {
+            <article class="cart-item">
+              <img
+                [src]="imageSource(line.imageUrl)"
+                [alt]="line.productName"
+                referrerpolicy="no-referrer"
+                (error)="replaceBrokenImage($event)"
+              />
+              <div class="item-info">
+                <h2>{{ line.productName }}</h2>
+                <p>
+                  Talla: {{ line.size ?? 'No informada' }}
+                  <span aria-hidden="true">·</span>
+                  Color: {{ line.color ?? 'No informado' }}
+                </p>
+                <span class="unit-price">
+                  Precio unitario:
+                  {{ line.unitPrice | penCurrency }}
+                </span>
+              </div>
+              <div class="item-quantity">
+                <label [for]="'quantity-' + line.idCartDetail">Cantidad</label>
+                <input
+                  pInputText
+                  [id]="'quantity-' + line.idCartDetail"
+                  type="number"
+                  min="1"
+                  [max]="line.availableStock ?? null"
+                  [value]="line.quantity"
+                  (change)="changeQuantity(line, $event)"
+                />
+                @if (line.availableStock !== null) {
+                  <small>Stock: {{ line.availableStock }}</small>
+                }
+              </div>
+              <div class="item-subtotal">
+                <span>Subtotal</span>
+                <strong>{{ line.subtotal | penCurrency }}</strong>
+              </div>
+              <button
+                type="button"
+                class="remove-item"
+                [attr.aria-label]="'Quitar ' + line.productName"
+                (click)="confirmRemove(line)"
+              >
+                <i class="pi pi-trash" aria-hidden="true"></i>
+              </button>
+            </article>
+          }
+        </section>
+
+        <aside class="cart-summary">
+          <h2>Resumen</h2>
+          <div class="summary-row">
+            <span>Artículos</span>
+            <strong>{{ itemCount() }}</strong>
+          </div>
+          <div class="summary-row summary-total">
+            <span>Total</span>
+            <strong>{{ total() | penCurrency }}</strong>
+          </div>
+          <p class="tax-note">Impuestos incluidos.</p>
+          <p-button
+            label="Continuar con la compra"
+            icon="pi pi-arrow-right"
+            iconPos="right"
+            routerLink="/checkout"
+            (onClick)="closeDrawer.emit()"
+          />
+          <p-button
+            label="Vaciar carrito"
+            icon="pi pi-trash"
+            severity="secondary"
+            [outlined]="true"
+            (onClick)="confirmClear()"
+          />
+        </aside>
+      </div>
+    }
+
+    <p class="currency-note">Importes en soles peruanos (PEN).</p>
+  </section>
+</app-page-container>

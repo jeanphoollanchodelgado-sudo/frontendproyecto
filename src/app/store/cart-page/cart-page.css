@@ -1,0 +1,274 @@
+.cart-page {
+  padding-block: 2rem 4rem;
+}
+
+.cart-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.3rem;
+}
+
+.cart-eyebrow {
+  color: #b36a2b;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.cart-heading h1 {
+  margin: 0.35rem 0;
+  color: #292c30;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  letter-spacing: -0.05em;
+}
+
+.cart-heading p {
+  margin: 0;
+  color: #292c30;
+  font-size: 0.84rem;
+}
+
+.cart-heading > a {
+  color: #b36a2b;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.cart-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.cart-items {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+}
+
+.cart-item {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 90px 110px 34px;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #e1c4a9;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.cart-item > img {
+  width: 90px;
+  height: 90px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #fff8f1;
+}
+
+.item-info {
+  min-width: 0;
+}
+
+.item-info h2 {
+  margin: 0 0 0.4rem;
+  color: #292c30;
+  font-size: 0.9rem;
+}
+
+.item-info p {
+  margin: 0 0 0.4rem;
+  color: #292c30;
+  font-size: 0.75rem;
+}
+
+.unit-price,
+.item-subtotal span {
+  color: #626a74;
+  font-size: 0.7rem;
+}
+
+.item-quantity {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.item-quantity label {
+  color: #292c30;
+  font-size: 0.68rem;
+}
+
+.item-quantity input {
+  width: 76px;
+}
+
+.item-quantity small {
+  color: #626a74;
+  font-size: 0.65rem;
+}
+
+.item-subtotal {
+  display: grid;
+  gap: 0.25rem;
+  text-align: right;
+}
+
+.item-subtotal strong {
+  color: #292c30;
+  font-size: 0.86rem;
+}
+
+.remove-item {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid #efc6c1;
+  border-radius: 7px;
+  color: #b23c31;
+  background: #fff;
+  cursor: pointer;
+}
+
+.cart-summary {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.2rem;
+  border: 1px solid #e1c4a9;
+  border-radius: 11px;
+  background: #fff;
+}
+
+.cart-summary h2 {
+  margin: 0;
+  color: #292c30;
+  font-size: 0.95rem;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  color: #292c30;
+  font-size: 0.78rem;
+}
+
+.summary-total {
+  padding-top: 0.8rem;
+  border-top: 1px solid #e9ebef;
+  color: #292c30;
+  font-size: 0.88rem;
+}
+
+.summary-total strong {
+  font-size: 1rem;
+}
+
+.tax-note {
+  margin: -0.55rem 0 0;
+  color: #68716c;
+  font-size: 0.68rem;
+  line-height: 1.4;
+}
+
+.currency-note {
+  margin: 0;
+  color: #626a74;
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.cart-state {
+  display: grid;
+  justify-items: center;
+  gap: 0.65rem;
+  min-height: 260px;
+  align-content: center;
+  padding: 2rem;
+  border: 1px dashed #e9ebef;
+  border-radius: 12px;
+  color: #292c30;
+  background: #fff8f1;
+  text-align: center;
+}
+
+.cart-state > strong {
+  color: #292c30;
+  font-size: 0.92rem;
+}
+
+.cart-state > span:not(.empty-icon) {
+  font-size: 0.78rem;
+}
+
+.cart-error > i {
+  color: #b23c31;
+  font-size: 1.4rem;
+}
+
+.empty-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 50%;
+  color: #b36a2b;
+  background: #fff8f1;
+}
+
+.currency-note {
+  margin-top: 1rem;
+  text-align: right;
+}
+
+@media (max-width: 900px) {
+  .cart-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cart-summary {
+    order: -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .cart-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .cart-item {
+    grid-template-columns: 70px minmax(0, 1fr) 32px;
+    gap: 0.75rem;
+    padding: 0.8rem;
+  }
+
+  .cart-item > img {
+    width: 70px;
+    height: 70px;
+  }
+
+  .item-info {
+    grid-column: 2;
+  }
+
+  .item-quantity {
+    grid-column: 1 / 2;
+  }
+
+  .item-subtotal {
+    grid-column: 2;
+    text-align: left;
+  }
+
+  .remove-item {
+    grid-column: 3;
+    grid-row: 2;
+  }
+
+  .currency-note {
+    text-align: left;
+  }
+}

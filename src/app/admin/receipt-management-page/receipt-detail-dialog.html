@@ -1,0 +1,53 @@
+<div class="receipt-detail">
+  <header class="detail-banner">
+    <span class="detail-emblem"><i class="pi pi-receipt" aria-hidden="true"></i></span>
+    <div class="detail-identity">
+      <span>COMPROBANTE EMITIDO</span>
+      <strong>{{ receipt.receiptNumber }}</strong>
+    </div>
+    <span class="detail-type" [class.invoice-type]="receipt.receiptType === 'FACTURA'">
+      {{ receipt.receiptType }}
+    </span>
+  </header>
+
+  <section class="detail-section" aria-labelledby="receipt-information-title">
+    <div class="detail-section-title">
+      <i class="pi pi-user" aria-hidden="true"></i>
+      <h3 id="receipt-information-title">Información de compra</h3>
+    </div>
+    <dl class="receipt-facts">
+      <div><dt>Cliente</dt><dd>{{ receipt.customerName }}</dd></div>
+      <div><dt>Documento</dt><dd>{{ receipt.customerDocumentType }} · {{ receipt.customerDocumentNumber }}</dd></div>
+      <div><dt>Pedido</dt><dd>{{ orderCode }}<small>{{ receipt.idOrder }}</small></dd></div>
+      <div><dt>Fecha de emisión</dt><dd>{{ receipt.issueDate | date:'medium' }}</dd></div>
+      <div class="fact-wide"><dt>Dirección</dt><dd>{{ receipt.customerAddress || '—' }}</dd></div>
+    </dl>
+  </section>
+
+  <section class="detail-totals" aria-labelledby="receipt-totals-title">
+    <h3 id="receipt-totals-title"><i class="pi pi-wallet" aria-hidden="true"></i> Resumen de importes</h3>
+    <div><span>Subtotal</span><strong>{{ receipt.subtotal | penCurrency }}</strong></div>
+    <div><span>IGV (18%)</span><strong>{{ receipt.igv | penCurrency }}</strong></div>
+    <div class="grand-total"><span>Total</span><strong>{{ receipt.total | penCurrency }}</strong></div>
+  </section>
+
+  <footer class="detail-footer">
+    
+    <div class="detail-actions">
+      <p-button
+        label="Abrir PDF"
+        icon="pi pi-file-pdf"
+        severity="secondary"
+        [disabled]="actionsDisabled"
+        (onClick)="openPdfRequested.emit(receipt)"
+      />
+      <p-button
+        label="Descargar PDF"
+        icon="pi pi-download"
+        [loading]="pdfLoading"
+        [disabled]="actionsDisabled"
+        (onClick)="downloadPdfRequested.emit(receipt)"
+      />
+    </div>
+  </footer>
+</div>

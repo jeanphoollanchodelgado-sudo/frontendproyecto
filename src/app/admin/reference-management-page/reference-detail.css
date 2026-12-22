@@ -1,0 +1,179 @@
+.record-detail {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.record-detail__hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #e8ede8;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 0 0, rgb(49 94 73 / 8%), transparent 58%), #f8faf8;
+}
+
+.record-detail__icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #dce8df;
+  border-radius: 13px;
+  color: #315e49;
+  background: #edf4ef;
+  font-size: 1.15rem;
+}
+
+.record-detail__intro {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  padding-top: 0.1rem;
+}
+
+.record-detail__eyebrow {
+  color: #66836c;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.record-detail__intro h2 {
+  margin: 0;
+  color: #293a30;
+  font-size: 1.2rem;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.record-detail__intro p {
+  margin: 0;
+  color: #626a74;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.record-detail__hero p-tag {
+  padding-top: 0.1rem;
+}
+
+.record-detail__section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid #e9ebef;
+  color: #66836c;
+}
+
+.record-detail__section-title > i {
+  font-size: 0.85rem;
+}
+
+.record-detail__section-title h3 {
+  margin: 0;
+  color: #35443a;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.record-detail__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin: -0.5rem 0 0;
+}
+
+.record-detail__item {
+  display: grid;
+  align-content: start;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid #e9ebef;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.record-detail__item--wide {
+  grid-column: 1 / -1;
+}
+
+.record-detail__item dt {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #718078;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.record-detail__item dt i {
+  color: #66836c;
+  font-size: 0.75rem;
+}
+
+.record-detail__item dd {
+  min-width: 0;
+  margin: 0;
+  color: #293a30;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.record-detail__item code {
+  color: #52657d;
+  font-family: "Cascadia Code", Consolas, monospace;
+  font-size: 0.72rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.record-detail__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.85rem;
+  border-top: 1px solid #e9ebef;
+}
+
+@media (max-width: 520px) {
+  .record-detail {
+    gap: 1rem;
+  }
+
+  .record-detail__hero {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.8rem;
+  }
+
+  .record-detail__icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+  }
+
+  .record-detail__hero p-tag {
+    grid-column: 2;
+    justify-self: start;
+    padding-top: 0;
+  }
+
+  .record-detail__intro h2 {
+    font-size: 1.05rem;
+  }
+
+  .record-detail__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .record-detail__item--wide {
+    grid-column: auto;
+  }
+}

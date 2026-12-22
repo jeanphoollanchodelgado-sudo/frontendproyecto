@@ -1,0 +1,196 @@
+<app-page-container>
+  <section class="receipt-management">
+    <header class="page-heading">
+      <div>
+        <span class="page-eyebrow">GESTIÓN COMERCIAL</span>
+        <h1>Comprobantes</h1>
+        <p>Consulta los documentos emitidos durante la compra y abre o descarga sus archivos PDF.</p>
+      </div>
+    </header>
+
+    <div class="receipt-demo-note" role="note">
+      <i class="pi pi-info-circle" aria-hidden="true"></i>
+      <div>
+        <strong>Documento demostrativo</strong>
+        <span>Comprobantes académicos: no son documentos tributarios electrónicos oficiales ni están autorizados por SUNAT. Importes en soles peruanos (PEN).</span>
+      </div>
+    </div>
+
+    @if (ordersError(); as message) {
+      <div class="table-state table-warning compact-state" role="status">
+        <strong>No se puede validar la elegibilidad de pedidos.</strong>
+        <span>{{ message }}</span>
+        <p-button label="Reintentar" icon="pi pi-refresh" severity="secondary" (onClick)="loadData()" />
+      </div>
+    }
+
+    <section class="receipt-table-panel">
+      <div class="table-toolbar">
+        <div>
+          <h2>Listado de comprobantes</h2>
+          @if (!loading() && !errorMessage()) {
+            <span class="result-count">{{ receipts().length }} registros</span>
+          }
+        </div>
+        <label class="table-search">
+          <i class="pi pi-search" aria-hidden="true"></i>
+          <input
+            pInputText
+            type="search"
+            placeholder="Buscar por número, pedido o cliente..."
+            aria-label="Buscar comprobantes por número, pedido o cliente"
+            [value]="searchTerm()"
+            (input)="updateSearch($event)"
+          />
+        </label>
+      </div>
+
+      @if (loading()) {
+        <app-loading-indicator label="Cargando comprobantes..." />
+      } @else if (errorMessage(); as message) {
+        <div class="table-state table-error" role="alert">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+          <strong>No fue posible cargar los comprobantes.</strong>
+          <span>{{ message }}</span>
+          <p-button label="Reintentar" icon="pi pi-refresh" severity="secondary" (onClick)="loadData()" />
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <p-table
+            [value]="filteredReceipts()"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[10, 25, 50]"
+            paginatorDropdownAppendTo="body"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="{first}–{last} de {totalRecords}"
+            [tableStyle]="{ 'min-width': '70rem' }"
+          >
+            <ng-template #header>
+              <tr>
+                <th scope="col">Número</th>
+                <th scope="col">Pedido</th>
+                <th scope="col">Emisión</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Cliente</th>
+                <th scope="col" class="amount-heading">Total</th>
+                <th scope="col" class="actions-heading">Acciones</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-receipt>
+              <tr>
+                <td>
+                  <div class="receipt-number-cell">
+                    <strong>{{ receipt.receiptNumber }}</strong>
+                    <small>{{ receipt.idReceipt }}</small>
+                  </div>
+                </td>
+                <td>
+                  <div class="order-cell">
+                    <strong>{{ orderCode(receipt.idOrder) }}</strong>
+                    <small>{{ receipt.idOrder }}</small>
+                  </div>
+                </td>
+                <td>{{ receipt.issueDate | date:'medium' }}</td>
+                <td>
+                  <span class="type-badge" [class.invoice-type]="receipt.receiptType === 'FACTURA'">
+                    {{ receipt.receiptType }}
+                  </span>
+                </td>
+                <td>
+                  <div class="customer-cell">
+                    <strong>{{ receipt.customerName }}</strong>
+                    <small>{{ receipt.customerDocumentType }} · {{ receipt.customerDocumentNumber }}</small>
+                  </div>
+                </td>
+                <td class="amount-cell">{{ receipt.total | penCurrency }}</td>
+                <td class="actions-cell">
+                  <button
+                    class="detail-action"
+                    type="button"
+                    [attr.aria-label]="'Consultar comprobante ' + receipt.receiptNumber"
+                    title="Consultar detalle"
+                    (click)="showDetails(receipt)"
+                  ><i class="pi pi-eye" aria-hidden="true"></i></button>
+                  <button
+                    class="detail-action pdf-action"
+                    type="button"
+                    [disabled]="!!pdfLoadingId()"
+                    [attr.aria-label]="'Descargar PDF de ' + receipt.receiptNumber"
+                    title="Descargar PDF"
+                    (click)="downloadPdf(receipt)"
+                  ><i class="pi pi-download" aria-hidden="true"></i></button>
+                  <button
+                    class="detail-action pdf-action"
+                    type="button"
+                    [disabled]="!!pdfLoadingId()"
+                    [attr.aria-label]="'Abrir PDF de ' + receipt.receiptNumber"
+                    title="Abrir PDF"
+                    (click)="openPdfPreview(receipt)"
+                  ><i class="pi pi-file-pdf" aria-hidden="true"></i></button>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr>
+                <td colspan="7" class="empty-row">
+                  @if (receipts().length === 0) {
+                    No hay comprobantes registrados en el backend.
+                  } @else {
+                    No hay comprobantes que coincidan con la búsqueda.
+                  }
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      }
+    </section>
+    
+  </section>
+</app-page-container>
+
+<p-dialog
+  [visible]="detailDialogVisible()"
+  (visibleChange)="detailDialogVisible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(680px, calc(100vw - 2rem))' }"
+  [breakpoints]="{ '680px': '100vw' }"
+  header="Detalle del comprobante"
+>
+  @if (detailLoading()) {
+    <app-loading-indicator label="Consultando comprobante..." />
+  } @else if (detailError(); as message) {
+    <div class="table-state table-error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      <strong>No fue posible consultar el comprobante.</strong>
+      <span>{{ message }}</span>
+    </div>
+  } @else if (detailReceipt(); as receipt) {
+    <app-receipt-detail-dialog
+      [receipt]="receipt"
+      [orderCode]="orderCode(receipt.idOrder)"
+      [pdfLoading]="pdfLoadingId() === receipt.idReceipt"
+      [actionsDisabled]="!!pdfLoadingId()"
+      (openPdfRequested)="openPdfPreview($event)"
+      (downloadPdfRequested)="downloadPdf($event)"
+    />
+  }
+</p-dialog>
+
+<p-dialog
+  [visible]="pdfPreviewVisible()"
+  (visibleChange)="onPreviewVisibleChange($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(1000px, calc(100vw - 2rem))', height: 'min(90vh, 900px)' }"
+  [breakpoints]="{ '680px': '100vw' }"
+  header="Vista previa del PDF del backend"
+>
+  @if (pdfPreviewUrl(); as url) {
+    <iframe class="pdf-frame" [src]="url" title="Vista previa del comprobante PDF"></iframe>
+  }
+</p-dialog>

@@ -1,0 +1,166 @@
+<app-page-container>
+  <section class="payment-management">
+    <header class="page-heading">
+      <div>
+        <span class="page-eyebrow">GESTIÓN COMERCIAL</span>
+        <h1>Pagos</h1>
+        <p>Consulta el método, estado y fecha de los pagos simulados por los clientes.</p>
+      </div>
+    </header>
+
+    <div class="payment-demo-note" role="note">
+      <i class="pi pi-info-circle" aria-hidden="true"></i>
+      <span>
+        Esta sección es de consulta. El pago y su confirmación sólo se realizan desde la cuenta del cliente.
+      </span>
+    </div>
+
+    <section class="payment-table-panel">
+      <div class="table-toolbar">
+        <div>
+          <h2>Listado de pagos</h2>
+          @if (!loading() && !errorMessage()) {
+            <span>{{ payments().length }} pagos</span>
+          }
+        </div>
+        <label class="table-search">
+          <i class="pi pi-search" aria-hidden="true"></i>
+          <input
+            pInputText
+            type="search"
+            placeholder="Buscar por pago, pedido o estado..."
+            aria-label="Buscar pagos por identificador, pedido o estado"
+            [value]="searchTerm()"
+            (input)="updateSearch($event)"
+          />
+        </label>
+      </div>
+
+      @if (loading()) {
+        <app-loading-indicator label="Cargando pagos..." />
+      } @else if (errorMessage(); as message) {
+        <div class="table-state table-error" role="alert">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+          <strong>No fue posible cargar los pagos.</strong>
+          <span>{{ message }}</span>
+          <p-button label="Reintentar" icon="pi pi-refresh" severity="secondary" (onClick)="loadData()" />
+        </div>
+      } @else {
+        <div class="table-scroll">
+          <p-table
+            [value]="filteredPayments()"
+            [paginator]="true"
+            [rows]="10"
+            [rowsPerPageOptions]="[10, 25, 50]"
+            [showCurrentPageReport]="true"
+            currentPageReportTemplate="{first}–{last} de {totalRecords}"
+            [tableStyle]="{ 'min-width': '70rem' }"
+          >
+            <ng-template #header>
+              <tr>
+                <th scope="col">Identificador</th>
+                <th scope="col">Pedido</th>
+                <th scope="col" class="amount-heading">Importe</th>
+                <th scope="col">Método / proveedor</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Estado</th>
+                <th scope="col" class="actions-heading">Acciones</th>
+              </tr>
+            </ng-template>
+            <ng-template #body let-payment>
+              <tr>
+                <td><span class="id-cell">{{ payment.idPayment }}</span></td>
+                <td>
+                  <div class="order-cell">
+                    <strong>{{ payment.orderCode }}</strong>
+                    <small>{{ payment.idOrder }}</small>
+                  </div>
+                </td>
+                <td class="amount-cell">{{ payment.amount | penCurrency }}</td>
+                <td>
+                  <div class="method-cell">
+                    <strong>{{ payment.paymentMethod }}</strong>
+                    <small>{{ payment.paymentProvider || 'Proveedor no informado' }}</small>
+                  </div>
+                </td>
+                <td>{{ payment.paymentDate ? (payment.paymentDate | date:'medium') : '—' }}</td>
+                <td>
+                  <span
+                    class="status-badge"
+                    [attr.data-severity]="paymentStatusSeverity(payment.status)"
+                  >{{ paymentStatusLabel(payment.status) }}</span>
+                </td>
+                <td class="actions-cell">
+                  <button
+                    class="detail-action"
+                    type="button"
+                    [attr.aria-label]="'Consultar pago ' + payment.idPayment"
+                    title="Consultar detalle"
+                    (click)="showDetails(payment)"
+                  ><i class="pi pi-eye" aria-hidden="true"></i></button>
+                </td>
+              </tr>
+            </ng-template>
+            <ng-template #emptymessage>
+              <tr>
+                <td colspan="7" class="empty-row">
+                  @if (payments().length === 0) {
+                    No hay pagos registrados en el backend.
+                  } @else {
+                    No hay pagos que coincidan con la búsqueda.
+                  }
+                </td>
+              </tr>
+            </ng-template>
+          </p-table>
+        </div>
+      }
+    </section>
+
+    <p class="currency-note">Importes en soles peruanos (PEN). El backend define el importe; no se envía desde el formulario.</p>
+  </section>
+</app-page-container>
+
+<p-dialog
+  [visible]="detailsVisible()"
+  (visibleChange)="detailsVisible.set($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: 'min(650px, calc(100vw - 2rem))' }"
+  [breakpoints]="{ '680px': '100vw' }"
+  [header]="'Detalle de pago ' + (detailsPayment()?.idPayment ?? '')"
+>
+  @if (detailsLoading()) {
+    <app-loading-indicator label="Consultando pago..." />
+  } @else if (detailsError(); as message) {
+    <div class="table-state table-error" role="alert">
+      <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+      <strong>No fue posible consultar el pago.</strong>
+      <span>{{ message }}</span>
+    </div>
+  } @else if (detailsPayment(); as payment) {
+    <dl class="payment-facts">
+      <div><dt>Identificador del pago</dt><dd>{{ payment.idPayment }}</dd></div>
+      <div>
+        <dt>Estado</dt>
+        <dd>
+          <span
+            class="status-badge"
+            [attr.data-severity]="paymentStatusSeverity(payment.status)"
+          >{{ paymentStatusLabel(payment.status) }}</span>
+        </dd>
+      </div>
+      <div><dt>Pedido</dt><dd>{{ payment.orderCode }}</dd></div>
+      <div><dt>Identificador del pedido</dt><dd>{{ payment.idOrder }}</dd></div>
+      <div><dt>Importe</dt><dd>{{ payment.amount | penCurrency }}</dd></div>
+      <div><dt>Método de pago</dt><dd>{{ payment.paymentMethod }}</dd></div>
+      <div><dt>Proveedor</dt><dd>{{ payment.paymentProvider || '—' }}</dd></div>
+      <div><dt>Fecha de pago</dt><dd>{{ payment.paymentDate ? (payment.paymentDate | date:'medium') : '—' }}</dd></div>
+      <div><dt>Referencia</dt><dd>{{ payment.reference || '—' }}</dd></div>
+      <div><dt>Identificador de transacción</dt><dd>{{ payment.transactionId || '—' }}</dd></div>
+      <div><dt>Creado</dt><dd>{{ payment.createdAt | date:'medium' }}</dd></div>
+      <div><dt>Actualizado</dt><dd>{{ payment.updatedAt | date:'medium' }}</dd></div>
+    </dl>
+  }
+</p-dialog>

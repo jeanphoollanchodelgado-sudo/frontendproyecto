@@ -1,0 +1,261 @@
+.order-detail-page {
+  display: grid;
+  gap: 1.2rem;
+  padding-block: 2rem 4rem;
+}
+
+.order-detail-heading {
+  display: grid;
+  gap: 0.25rem;
+  color: #292c30;
+}
+
+.order-detail-eyebrow {
+  color: #b36a2b;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.order-detail-heading h1 {
+  margin: 0.25rem 0;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  letter-spacing: -0.05em;
+}
+
+.order-detail-heading p {
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.order-detail-card {
+  display: grid;
+  gap: 1rem;
+  padding: 1.2rem;
+  border: 1px solid #e1c4a9;
+  border-radius: 11px;
+  background: #fff;
+  color: #292c30;
+}
+
+.order-detail-top,
+.order-detail-facts {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.order-detail-top > div,
+.order-detail-facts > div {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.order-detail-top span,
+.order-detail-facts span,
+.order-line span,
+.order-line small {
+  font-size: 0.68rem;
+}
+
+.order-detail-top strong,
+.order-detail-facts strong {
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.order-status {
+  align-self: flex-start;
+  padding: 0.3rem 0.55rem;
+  border-radius: 99px;
+  color: #b36a2b !important;
+  background: #fff8f1;
+}
+
+.order-detail-card h2 {
+  margin: 0.3rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid #e9ebef;
+  font-size: 0.95rem;
+}
+
+.order-lines {
+  display: grid;
+}
+
+.order-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid #e9ebef;
+  font-size: 0.78rem;
+}
+
+.order-line > div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.order-totals {
+  display: grid;
+  justify-self: end;
+  width: min(100%, 300px);
+  gap: 0.65rem;
+}
+
+.order-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.78rem;
+}
+
+.order-totals .order-total {
+  padding-top: 0.7rem;
+  border-top: 1px solid #e9ebef;
+  color: #292c30;
+  font-size: 0.9rem;
+}
+
+.order-payment,
+.order-receipt {
+  display: grid;
+  justify-items: start;
+  gap: 0.7rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e9ebef;
+}
+
+.order-payment > p,
+.order-receipt > p {
+  margin: 0;
+  color: #626a74;
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.order-payment > label,
+.receipt-field label {
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.order-payment select,
+.receipt-field select {
+  min-height: 40px;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #d5d9df;
+  border-radius: 7px;
+  color: #292c30;
+  background: #fff;
+}
+
+.order-payment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.payment-result {
+  color: #2f6d48 !important;
+}
+
+.receipt-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  width: min(100%, 620px);
+}
+
+.receipt-form-hint {
+  grid-column: span 2;
+  margin: 0;
+  color: #626a74;
+  font-size: 0.76rem;
+}
+
+.receipt-preview {
+  width: min(100%, 760px);
+  height: 620px;
+  border: 1px solid #e9ebef;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.receipt-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.receipt-field input {
+  width: 100%;
+}
+
+.receipt-field small,
+.receipt-error {
+  color: #b23c31 !important;
+  font-size: 0.7rem !important;
+}
+
+.receipt-wide {
+  grid-column: span 2;
+}
+
+.order-detail-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.order-detail-actions a,
+.order-detail-state a {
+  color: #b36a2b;
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+
+.order-detail-state {
+  display: grid;
+  justify-items: center;
+  gap: 0.7rem;
+  min-height: 240px;
+  align-content: center;
+  padding: 2rem;
+  border: 1px dashed #e9ebef;
+  border-radius: 12px;
+  background: #fff8f1;
+  text-align: center;
+  color: #292c30;
+}
+
+.order-detail-state strong {
+  font-size: 0.92rem;
+}
+
+.order-detail-state span {
+  font-size: 0.78rem;
+}
+
+@media (max-width: 600px) {
+  .order-detail-top,
+  .order-detail-facts {
+    flex-wrap: wrap;
+  }
+
+  .receipt-form {
+    grid-template-columns: 1fr;
+  }
+
+  .receipt-form-hint {
+    grid-column: auto;
+  }
+
+  .receipt-wide {
+    grid-column: auto;
+  }
+
+  .receipt-preview {
+    height: 460px;
+  }
+}

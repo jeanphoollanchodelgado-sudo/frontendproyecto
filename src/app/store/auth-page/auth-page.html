@@ -1,0 +1,99 @@
+
+<app-page-container>
+  <section class="auth-page">
+
+    @if (authenticated) {
+
+      <div class="auth-card">
+
+        <span class="section-kicker">YAN CHICO · MI CUENTA</span>
+
+        <h1>Sesión iniciada</h1>
+
+        <p class="auth-intro">
+          Tu sesión está autenticada mediante Keycloak.
+        </p>
+
+        <dl class="session-details">
+
+          <div>
+            <dt>Usuario</dt>
+            <dd>{{ username || 'No disponible' }}</dd>
+          </div>
+
+          <div>
+            <dt>Correo electrónico</dt>
+            <dd>{{ email || 'No disponible' }}</dd>
+          </div>
+
+          <div>
+            <dt>Rol asignado</dt>
+            <dd>{{ role }}</dd>
+          </div>
+
+          @if (profile()) {
+            <div>
+              <dt>Nombre registrado</dt>
+              <dd>{{ profile()?.firstName }} {{ profile()?.surName }}</dd>
+            </div>
+            <div>
+              <dt>Perfil de cliente</dt>
+              <dd>{{ profile()?.customerProfile ? 'Vinculado' : 'No requiere perfil comercial' }}</dd>
+            </div>
+          }
+
+        </dl>
+
+        @if (profileLoading()) {
+          <p class="auth-intro">Consultando tus datos...</p>
+        }
+        @if (profileError()) {
+          <p class="auth-intro">{{ profileError() }}</p>
+        }
+
+        <button
+          pButton
+          type="button"
+          label="Cerrar sesión"
+          (click)="logout()">
+        </button>
+
+      </div>
+
+    } @else {
+
+      <div class="auth-card">
+
+        <span class="section-kicker">YAN CHICO · LOGIN</span>
+
+        <h1>Bienvenido</h1>
+
+        <p class="auth-intro">
+          Inicia sesión o crea una cuenta para comprar en nuestra tienda.
+        </p>
+
+        <div class="auth-actions">
+
+          <button
+            pButton
+            type="button"
+            label="Iniciar sesión"
+            (click)="login()">
+          </button>
+
+          <button
+            pButton
+            type="button"
+            severity="secondary"
+            label="Crear cuenta"
+            (click)="register()">
+          </button>
+
+        </div>
+
+      </div>
+
+    }
+
+  </section>
+</app-page-container>
