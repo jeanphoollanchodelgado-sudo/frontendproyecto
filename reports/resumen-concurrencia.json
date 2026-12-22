@@ -1,0 +1,158 @@
+{
+    "metrics": {
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 174164,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "data_received": {
+            "count": 226396658,
+            "rate": 1074889.473617981
+        },
+        "http_req_duration": {
+            "avg": 92.32703608552826,
+            "min": 1.0575,
+            "med": 28.051000000000002,
+            "max": 3321.2881,
+            "p(90)": 251.70674,
+            "p(95)": 391.3763,
+            "thresholds": {
+                "p(95)<3000": false,
+                "max<3000": true
+            }
+        },
+        "http_req_receiving": {
+            "min": 0,
+            "med": 0,
+            "max": 3081.8213,
+            "p(90)": 1.0034,
+            "p(95)": 2.544625000000003,
+            "avg": 5.023801047288758
+        },
+        "iterations": {
+            "count": 43541,
+            "rate": 206.7246176876008
+        },
+        "checks": {
+            "fails": 0,
+            "passes": 174164,
+            "thresholds": {
+                "rate>0.99": false
+            },
+            "value": 1
+        },
+        "http_req_connecting": {
+            "avg": 0.7408415648469251,
+            "min": 0,
+            "med": 0,
+            "max": 1433.9988,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "vus": {
+            "max": 599,
+            "value": 16,
+            "min": 3
+        },
+        "http_reqs": {
+            "count": 174164,
+            "rate": 826.8984707504032
+        },
+        "http_req_sending": {
+            "avg": 1.3963231879148417,
+            "min": 0,
+            "med": 0,
+            "max": 987.1852,
+            "p(90)": 0,
+            "p(95)": 0.516
+        },
+        "data_sent": {
+            "count": 14412071,
+            "rate": 68425.84845459586
+        },
+        "iteration_duration": {
+            "p(90)": 2267.406,
+            "p(95)": 2667.0501,
+            "avg": 1445.7969241955739,
+            "min": 1015.227,
+            "med": 1206.1583,
+            "max": 6185.7854
+        },
+        "http_req_waiting": {
+            "avg": 85.90691185032478,
+            "min": 1.0575,
+            "med": 25.8624,
+            "max": 2337.0081,
+            "p(90)": 240.6529000000002,
+            "p(95)": 372.54191000000003
+        },
+        "vus_max": {
+            "max": 600,
+            "value": 600,
+            "min": 600
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 92.32703608552826,
+            "min": 1.0575,
+            "med": 28.051000000000002,
+            "max": 3321.2881,
+            "p(90)": 251.70674,
+            "p(95)": 391.3763
+        },
+        "http_req_blocked": {
+            "min": 0,
+            "med": 0,
+            "max": 1600.0604,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 1.0150168025539112
+        },
+        "http_req_tls_handshaking": {
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0,
+            "med": 0,
+            "max": 0
+        }
+    },
+    "root_group": {
+        "groups": {},
+        "checks": {
+            "/api/product responde HTTP 200": {
+                "passes": 43541,
+                "fails": 0,
+                "name": "/api/product responde HTTP 200",
+                "path": "::/api/product responde HTTP 200",
+                "id": "6f7a711de65cd784ec01cffb9209b216"
+            },
+            "/api/category responde HTTP 200": {
+                "fails": 0,
+                "name": "/api/category responde HTTP 200",
+                "path": "::/api/category responde HTTP 200",
+                "id": "74392357c76ffa3ca9a0c71ed2422227",
+                "passes": 43541
+            },
+            "/api/brand responde HTTP 200": {
+                "name": "/api/brand responde HTTP 200",
+                "path": "::/api/brand responde HTTP 200",
+                "id": "57dbcbd02d697706759e2835f8ec3085",
+                "passes": 43541,
+                "fails": 0
+            },
+            "/api/product-variant responde HTTP 200": {
+                "id": "95d4d3076154986ff04be70148dc8ca3",
+                "passes": 43541,
+                "fails": 0,
+                "name": "/api/product-variant responde HTTP 200",
+                "path": "::/api/product-variant responde HTTP 200"
+            }
+        },
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+}

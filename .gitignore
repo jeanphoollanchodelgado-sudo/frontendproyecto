@@ -1,0 +1,17 @@
+# Dependencias y archivos temporales
+node_modules/
+.tmp/
+temp/
+
+# Archivos del sistema
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Archivos de configuración local
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
