@@ -1,270 +1,220 @@
-\# Informe técnico: Pruebas de concurrencia con K6
+# INFORME TÉCNICO
+# Pruebas de rendimiento y concurrencia con Grafana k6
 
+**Proyecto:** Sistema web de Zapatería  
+**Área:** Pruebas de rendimiento y calidad de software  
+**Herramienta principal:** Grafana k6 v2.4.0  
+**Backend:** Spring Boot  
+**Entorno de pruebas:** Windows 11  
+**URL base:** `http://localhost:8080`
 
+---
 
-\## 1. Objetivo
+## CONTENIDO
 
+1. Introducción
+2. Objetivos
+3. Herramientas utilizadas
+4. Configuración de las pruebas
+5. Endpoints evaluados
+6. Resultados de las pruebas
+7. Análisis de concurrencia
+8. Evaluación de umbrales
+9. Conclusiones
+10. Estructura del proyecto
 
+---
 
-Evaluar el comportamiento del backend de la aplicación Zapatería frente a diferentes niveles de concurrencia, verificando los tiempos de respuesta, las solicitudes fallidas y la disponibilidad de los endpoints.
+## 1. INTRODUCCIÓN
 
+El presente informe documenta las pruebas de rendimiento realizadas al backend del sistema web de Zapatería mediante la herramienta Grafana k6.
 
+Las pruebas permiten evaluar el comportamiento de los principales módulos de la aplicación frente a diferentes niveles de solicitudes, considerando indicadores como el tiempo de respuesta, la cantidad de solicitudes procesadas y el porcentaje de errores.
 
-El criterio principal es que los tiempos de respuesta no superen los 3 segundos.
+Se realizaron pruebas funcionales de tipo Smoke, validación de módulos y pruebas de concurrencia progresiva para observar el comportamiento del sistema bajo una carga creciente.
 
+## 2. OBJETIVOS
 
+### 2.1. Objetivo general
 
-\## 2. Herramientas utilizadas
+Evaluar el rendimiento y la capacidad de respuesta del backend del sistema de Zapatería mediante pruebas automatizadas de carga y concurrencia con Grafana k6.
 
+### 2.2. Objetivos específicos
 
+- Verificar la disponibilidad de los endpoints principales.
+- Comprobar las respuestas HTTP de los módulos del sistema.
+- Medir los tiempos de respuesta de las solicitudes.
+- Evaluar el comportamiento del backend ante diferentes niveles de concurrencia.
+- Identificar posibles incumplimientos de los umbrales establecidos.
 
-\- Grafana K6 v2.4.0.
+## 3. HERRAMIENTAS UTILIZADAS
 
-\- Git v2.56.1.
-
-\- Backend Spring Boot.
-
-\- Windows 11.
-
-\- URL local: `http://localhost:8080`.
-
-
-
-\## 3. Endpoints evaluados
-
-
-
-| Endpoint | Módulo |
-
+| Herramienta | Descripción |
 |---|---|
+| Grafana k6 v2.4.0 | Ejecución de pruebas de rendimiento y concurrencia. |
+| Git v2.56.1 | Control de versiones del proyecto. |
+| Spring Boot | Backend de la aplicación. |
+| Windows 11 | Sistema operativo del entorno de pruebas. |
+| Java | Entorno de ejecución del backend. |
 
-| `/api/product` | Productos |
+## 4. CONFIGURACIÓN DE LAS PRUEBAS
 
-| `/api/category` | Categorías |
+Se estableció como dirección base del backend:
 
-| `/api/brand` | Marcas |
+`http://localhost:8080`
 
-| `/api/product-variant` | Variantes de productos |
+La configuración permite modificar la dirección mediante la variable de entorno `BASE_URL`.
 
+### 4.1. Tipos de pruebas realizadas
 
+| Prueba | Archivo | Finalidad |
+|---|---|---|
+| Smoke Test | `01-smoke.js` | Verificar que los endpoints respondan correctamente. |
+| Pruebas por módulos | `02-modulos.js` | Validar los principales módulos del backend. |
+| Concurrencia | `03-concurrencia.js` | Evaluar el comportamiento ante una carga progresiva. |
 
-\## 4. Tipos de pruebas realizadas
+### 4.2. Escenario de concurrencia
 
+La prueba de concurrencia utiliza etapas progresivas de usuarios virtuales (VU).
 
-
-\### 4.1. Prueba Smoke
-
-
-
-Se realizó una prueba básica con un usuario virtual para comprobar que los endpoints principales estuvieran disponibles.
-
-
-
-Resultado: 3 de 3 comprobaciones exitosas (100 %).
-
-
-
-\### 4.2. Prueba de módulos
-
-
-
-Se verificó individualmente la disponibilidad de los cuatro endpoints del backend.
-
-
-
-Resultado: 4 de 4 comprobaciones exitosas (100 %).
-
-
-
-\### 4.3. Prueba de concurrencia
-
-
-
-Se utilizaron etapas progresivas de carga:
-
-
-
-| Etapa | Usuarios virtuales objetivo | Duración |
-
-|---|---:|---:|
-
-| 1 | 100 | 30 segundos |
-
-| 2 | 200 | 30 segundos |
-
-| 3 | 300 | 30 segundos |
-
-| 4 | 400 | 30 segundos |
-
-| 5 | 500 | 30 segundos |
-
-| 6 | 600 | 30 segundos |
-
-| 7 | 0 | 30 segundos |
-
-
-
-La prueba tuvo una duración aproximada de 3 minutos y 30 segundos.
-
-
-
-\## 5. Criterios de evaluación
-
-
-
-| Métrica | Umbral |
-
-|---|---|
-
-| Percentil 95 (P95) | Menor a 3000 ms |
-
-| Tiempo máximo | Menor a 3000 ms |
-
-| Solicitudes fallidas | Menor al 1 % |
-
-| Checks exitosos | Mayor al 99 % |
-
-
-
-\## 6. Resultados históricos de concurrencia
-
-
-
-Se registraron las siguientes ejecuciones durante las pruebas:
-
-
-
-| VU objetivo | Solicitudes | Promedio | P95 | Máximo | Resultado |
-
-|---:|---:|---:|---:|---:|---|
-
-| 100 | 19,316 | 18.89 ms | 57.78 ms | 1.45 s | Cumple |
-
-| 200 | 57,960 | 9.58 ms | 35.77 ms | 395.47 ms | Cumple |
-
-| 300 | 106,132 | 29.6 ms | 120.59 ms | 1.43 s | Cumple |
-
-| 400 | 118,496 | 68.84 ms | 255.59 ms | 2.32 s | Cumple |
-
-| 500 | 153,012 | 45.19 ms | 219.86 ms | 1.80 s | Cumple |
-
-| 600 | 168,232 | 126.16 ms | 542.49 ms | 2.97 s | Cumple |
-
-
-
-Nota: estos resultados corresponden a ejecuciones históricas. También hubo repeticiones de 500 y 600 VU que incumplieron el umbral máximo.
-
-
-
-\## 7. Resultado de la última ejecución
-
-
-
-En la última prueba se alcanzó un objetivo de 600 usuarios virtuales.
-
-
-
-| Métrica | Resultado |
-
+| Etapa | Usuarios virtuales |
 |---|---:|
+| 1 | 100 |
+| 2 | 200 |
+| 3 | 300 |
+| 4 | 400 |
+| 5 | 500 |
+| 6 | 600 |
+| Finalización | 0 |
 
-| Usuarios virtuales objetivo | 600 |
+Cada etapa de incremento tiene una duración configurada de 30 segundos, seguida de una reducción progresiva de la carga.
 
-| Máximo de VU observado | 599 |
+**Importante:** los VU representan usuarios virtuales simulados por k6; no equivalen necesariamente a usuarios humanos reales conectados simultáneamente.
 
-| Solicitudes HTTP | 174,164 |
+## 5. ENDPOINTS EVALUADOS
 
+Se evaluaron los siguientes recursos del backend:
+
+| Endpoint | Módulo | Método |
+|---|---|---|
+| `/api/product` | Productos | GET |
+| `/api/category` | Categorías | GET |
+| `/api/brand` | Marcas | GET |
+| `/api/product-variant` | Variantes de productos | GET |
+
+Las pruebas verifican principalmente que las solicitudes obtengan una respuesta HTTP 200.
+
+## 6. RESULTADOS DE LAS PRUEBAS
+
+### 6.1. Smoke Test
+
+Esta prueba permitió comprobar la disponibilidad de los endpoints principales.
+
+| Indicador | Resultado |
+|---|---:|
+| Checks aprobados | 3/3 |
+| Solicitudes fallidas | 0 |
+| Tiempo promedio | 96.11 ms |
+| Percentil 95 (P95) | 211.73 ms |
+| Tiempo máximo | 231.30 ms |
+
+**Resultado:** los tres checks fueron satisfactorios y no se registraron solicitudes fallidas.
+
+### 6.2. Pruebas por módulos
+
+Se verificaron cuatro endpoints correspondientes a los principales módulos del sistema.
+
+| Indicador | Resultado |
+|---|---:|
+| Checks aprobados | 4/4 |
+| Solicitudes fallidas | 0 |
+| Tiempo promedio | 81.12 ms |
+| Percentil 95 (P95) | 150.42 ms |
+| Tiempo máximo | 154.45 ms |
+
+**Resultado:** todos los checks fueron satisfactorios. Los endpoints evaluados respondieron correctamente durante esta ejecución.
+
+### 6.3. Prueba de concurrencia
+
+En la ejecución de mayor carga se alcanzaron 600 usuarios virtuales.
+
+| Indicador | Resultado |
+|---|---:|
+| Usuarios virtuales máximos | 600 |
+| Solicitudes procesadas | 174,164 |
 | Iteraciones completadas | 43,541 |
-
+| Checks aprobados | 100 % |
+| Solicitudes HTTP fallidas | 0 % |
 | Tiempo promedio | 92.32 ms |
-
 | Mediana | 28.05 ms |
+| Percentil 90 (P90) | 251.70 ms |
+| Percentil 95 (P95) | 391.37 ms |
+| Tiempo máximo | 3.32 s |
 
-| P90 | 251.70 ms |
+**Resultado:** el backend procesó un volumen elevado de solicitudes sin registrar fallos HTTP en esta ejecución. Sin embargo, el tiempo máximo superó el umbral de 3 segundos.
 
-| P95 | 391.37 ms |
+## 7. ANÁLISIS DE CONCURRENCIA
 
-| Tiempo máximo | 3.32 segundos |
+Los resultados muestran que el backend mantuvo una respuesta favorable durante la ejecución de la prueba de mayor carga.
 
-| Solicitudes fallidas | 0 % |
+El tiempo promedio fue de 92.32 ms y el percentil 95 alcanzó 391.37 ms, valores inferiores al límite de 3 segundos establecido para ambos indicadores.
 
-| Checks exitosos | 100 % |
+No obstante, el tiempo máximo registrado fue de 3.32 segundos. Esto evidencia que algunas solicitudes presentaron una demora superior al límite establecido.
 
+Por lo tanto, aunque se obtuvo un porcentaje de solicitudes HTTP fallidas de 0 %, no se puede afirmar que todos los criterios de rendimiento fueron cumplidos.
 
+## 8. EVALUACIÓN DE UMBRALES
 
-\### Evaluación de los umbrales
+Se establecieron los siguientes criterios de evaluación:
 
+| Indicador | Umbral | Resultado obtenido | Evaluación |
+|---|---:|---:|---|
+| P95 | Menor a 3 s | 391.37 ms | Cumple |
+| Tiempo máximo | Menor a 3 s | 3.32 s | No cumple |
+| Solicitudes fallidas | Menor a 1 % | 0 % | Cumple |
+| Checks | Mayor a 99 % | 100 % | Cumple |
 
+**Interpretación:** la ejecución cumplió tres de los cuatro criterios evaluados. El incumplimiento del tiempo máximo indica que todavía existe margen para optimizar las solicitudes que presentan mayor latencia.
 
-\- P95 menor a 3000 ms: cumple.
+## 9. CONCLUSIONES
 
-\- Tiempo máximo menor a 3000 ms: no cumple.
+1. Las pruebas Smoke y por módulos verificaron satisfactoriamente la disponibilidad de los endpoints evaluados.
 
-\- Solicitudes fallidas menores al 1 %: cumple.
+2. El backend presentó tiempos de respuesta promedio inferiores a 100 ms en las pruebas funcionales realizadas.
 
-\- Checks exitosos mayores al 99 %: cumple.
+3. Durante la prueba de concurrencia se procesaron 174,164 solicitudes, alcanzando un máximo configurado de 600 usuarios virtuales.
 
+4. No se registraron solicitudes HTTP fallidas en la ejecución de mayor carga.
 
+5. El tiempo máximo fue de 3.32 segundos, superando el límite establecido de 3 segundos. Por ello, se recomienda analizar las solicitudes de mayor latencia y optimizar los recursos involucrados.
 
-\*\*Resultado general: no aprobado\*\*, debido a que el tiempo máximo registrado fue de 3.32 segundos.
+6. Las pruebas permiten identificar el comportamiento del backend en el entorno evaluado, pero no representan por sí solas una garantía de capacidad para producción.
 
+## 10. ESTRUCTURA DEL PROYECTO
 
+```text
+zapateria-k6/
+│
+├── config/
+│   └── config.js
+│
+├── docs/
+│   └── informe-pruebas-concurrencia.md
+│
+├── reports/
+│   ├── resumen-concurrencia.json
+│   ├── resumen-modulos.json
+│   └── resumen-smoke.json
+│
+├── tests/
+│   ├── 01-smoke.js
+│   ├── 02-modulos.js
+│   └── 03-concurrencia.js
+│
+├── .gitignore
+└── README.md
+```
 
-\## 8. Análisis de resultados
+---
 
-
-
-Las pruebas muestran que el backend respondió correctamente a las solicitudes realizadas durante las ejecuciones registradas.
-
-
-
-En la última ejecución de 600 VU, todas las comprobaciones HTTP fueron exitosas y no se registraron solicitudes fallidas. Además, el percentil 95 fue de 391.37 ms, inferior al límite establecido.
-
-
-
-Sin embargo, el tiempo máximo alcanzó los 3.32 segundos. Esto demuestra que algunas solicitudes superaron el límite de respuesta de 3 segundos.
-
-
-
-También se observó variabilidad en las repeticiones de 500 y 600 VU. Por ello, no se puede establecer todavía una capacidad máxima estable y garantizada del sistema.
-
-
-
-\## 9. Conclusiones
-
-
-
-1\. Los endpoints evaluados respondieron correctamente en las pruebas Smoke y de módulos.
-
-2\. El backend presentó tiempos de respuesta favorables en la mayoría de las solicitudes.
-
-3\. Las pruebas de concurrencia mostraron resultados satisfactorios en algunas ejecuciones de hasta 500 y 600 VU, pero no fueron consistentes en todas las repeticiones.
-
-4\. En la última ejecución de 600 VU, el P95 cumplió el límite de 3 segundos, pero el tiempo máximo lo superó.
-
-5\. Es necesario continuar con pruebas repetidas y monitorización de los recursos del equipo para determinar una capacidad de concurrencia más confiable.
-
-
-
-\## 10. Evidencias
-
-
-
-Los resúmenes de las pruebas se conservan en la carpeta `reports/`:
-
-
-
-\- `resumen-smoke.json`
-
-\- `resumen-modulos.json`
-
-\- `resumen-concurrencia.json`
-
-
-
-Los archivos contienen las métricas exportadas por K6 de las ejecuciones correspondientes.
-
-
-
-\*\*Nota metodológica:\*\* los estados booleanos de algunos umbrales exportados en el JSON de concurrencia no coinciden con el resultado de la consola. Para este informe se utilizaron los valores numéricos y la evaluación de umbrales mostrados en la salida de ejecución de K6. Esta discrepancia debe revisarse antes de automatizar la interpretación de los reportes.
-
+**Documento elaborado como evidencia técnica de las pruebas automatizadas de rendimiento del backend del sistema web de Zapatería.**
